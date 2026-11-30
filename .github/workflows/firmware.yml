@@ -7,11 +7,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      verify_hug_bundle:
-        description: Download the archived Windows installer from Theradome and verify bundle preparation
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -87,27 +82,6 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests -p 'test_lh40_*.py'
           node tests/test_lh40_usb.js
-
-      - name: Verify Windows HUG bundle preparation
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_hug_bundle }}
-        run: |
-          sudo apt-get install -y --no-install-recommends innoextract
-          hug_dir="$RUNNER_TEMP/theradome-hug"
-          mkdir -p "$hug_dir"
-          installer="$hug_dir/HugApplication.exe"
-          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
-            --output "$installer" https://apps.theradome.com/downloads/HugApplication.exe
-          PYTHONPATH=tools python3 -B - "$installer" <<'PY'
-          from pathlib import Path
-          import sys
-
-          from verify_packages import WINDOWS_INSTALLER, verify_digest
-
-          verify_digest("Windows installer", Path(sys.argv[1]).read_bytes(), WINDOWS_INSTALLER)
-          PY
-          innoextract --include HugUpgrade.exe --output-dir "$hug_dir" "$installer"
-          python3 -B tools/prepare_hug_update.py "$hug_dir/app/HugUpgrade.exe" \
-            "$RUNNER_TEMP/theradome-firmware/volume-settings.hex" "$hug_dir/HugLocal.jar"
 
       - name: Upload the verified HEX and checksum
         id: upload

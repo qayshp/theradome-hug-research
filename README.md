@@ -27,7 +27,8 @@ One **EVO LH40** reporting application revision **126** and bootloader revision 
 ## GitHub Actions builds
 
 - **LH40 History.** Pull requests that affect the app or its packaging build and test the x64 and ARM64 Windows packages before merge. [Windows workflow](.github/workflows/desktop-windows.yml) · [Build instructions](docs/laptop-history.md#build-the-windows-download)
-- **Firmware.** Successful builds on `main` attach `volume-settings.hex` and `SHA256SUMS`. A manual run can also verify bundle preparation using Theradome’s installer. [Firmware workflow](.github/workflows/firmware.yml) · [Tagged firmware release instructions](docs/custom-firmware.md#prepare-a-tagged-release)
+- **Firmware.** Successful builds on `main` attach `volume-settings.hex` and `SHA256SUMS`. [Firmware workflow](.github/workflows/firmware.yml) · [Tagged firmware release instructions](docs/custom-firmware.md#prepare-a-tagged-release)
+- **Firmware Update Tools.** Relevant pull requests run offline tests for the HUG bundle preparer. A manual run also checks bundle preparation using Theradome’s original installer and the published volume fix. [Update Tools workflow](.github/workflows/update-tools.yml) · [HUG preparation guide](docs/custom-firmware.md#prepare-hug-on-windows)
 
 ## Follow the investigation
 

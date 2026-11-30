@@ -40,6 +40,8 @@ python tools/prepare_hug_update.py (Join-Path $hugDir 'HugUpgrade.exe') $hex $bu
 
 The tool verifies the known launcher and HUG record layout, then writes a separate local JAR. Its output includes the HEX digest and the application address range. For the tested volume image, expect `0x1900–0xE03F` and the digest above. If your system runs Python 3 with `py -3`, use that in place of `python`. [Preparation tool](../tools/prepare_hug_update.py) · [Record coverage](volume-settings.md#button-requested-count-follow-up)
 
+Run the **Firmware Update Tools** workflow manually in GitHub Actions to verify bundle preparation. It checks the SHA-256 of Theradome’s installer and the published `lh40-volume-v1.0.0` HEX against pinned values before preparing a temporary JAR on the runner. [Update Tools workflow](../.github/workflows/update-tools.yml)
+
 ## Flash from the prepared HUG bundle
 
 Close other programs using the serial port. Use the bundled Java runtime to launch the prepared JAR from PowerShell. Leave the window open for the loader's response.

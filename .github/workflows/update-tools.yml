@@ -1,0 +1,68 @@
+name: Firmware Update Tools
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-tools.yml'
+      - 'tools/prepare_hug_update.py'
+      - 'tools/verify_packages.py'
+      - 'tests/test_prepare_hug_update.py'
+      - 'outputs/myTheradome-LH80-labeled.hex'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-tools.yml'
+      - 'tools/prepare_hug_update.py'
+      - 'tools/verify_packages.py'
+      - 'tests/test_prepare_hug_update.py'
+      - 'outputs/myTheradome-LH80-labeled.hex'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Check HUG bundle preparation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test the bundle preparer
+        run: python3 -B -m unittest discover -s tests -p 'test_prepare_hug_update.py'
+
+      - name: Prepare a bundle with the published LH40 firmware
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends innoextract
+
+          hug_dir="$(mktemp -d "$RUNNER_TEMP/theradome-hug.XXXXXX")"
+          installer="$hug_dir/HugApplication.exe"
+          firmware="$hug_dir/volume-settings.hex"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --output "$installer" https://apps.theradome.com/downloads/HugApplication.exe
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --output "$firmware" https://github.com/qayshp/theradome-hug-research/releases/download/lh40-volume-v1.0.0/volume-settings.hex
+
+          PYTHONPATH=tools python3 -B - "$installer" "$firmware" <<'PY'
+          from pathlib import Path
+          import sys
+
+          from verify_packages import WINDOWS_INSTALLER, verify_digest
+
+          verify_digest("Windows installer", Path(sys.argv[1]).read_bytes(), WINDOWS_INSTALLER)
+          verify_digest("Firmware release lh40-volume-v1.0.0", Path(sys.argv[2]).read_bytes(),
+                        "f8b3a0e4828560ea2ca38e48c1a8ebf2de6105dc551f8d9a9d3378a58bf03396")
+          PY
+
+          innoextract --include HugUpgrade.exe --output-dir "$hug_dir" "$installer"
+          python3 -B tools/prepare_hug_update.py "$hug_dir/app/HugUpgrade.exe" \
+            "$firmware" "$hug_dir/HugLocal.jar"
