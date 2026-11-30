@@ -1,0 +1,20 @@
+HUG Bundle Preparer for Windows
+
+1. Use Extract All on the ZIP in File Explorer. Keep the extracted folder and
+   its contents together. Double-click HUG Bundle Preparer.exe.
+
+2. If you need HUG, install Theradome’s original Windows package separately.
+   https://apps.theradome.com/downloads/HugApplication.exe
+
+3. For the HUG launcher, choose the installed HugUpgrade.exe. It is usually
+   in C:\Program Files (x86)\HugApplication or C:\Program Files\HugApplication.
+   For firmware, choose the verified .hex file for your helmet.
+
+4. Choose a new .jar output path and select Prepare bundle. Compare the
+   displayed HEX SHA-256 with the firmware release checksum. Follow the
+   firmware guide for using the saved JAR with your installed HUG runtime.
+
+Firmware preparation and update guide
+https://github.com/qayshp/theradome-hug-research/blob/main/docs/custom-firmware.md#prepare-hug-on-windows
+
+Bundled runtime notices are under _internal\notices.

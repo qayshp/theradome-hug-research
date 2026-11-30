@@ -1,6 +1,6 @@
 # Install or build the Theradome volume fix
 
-The Windows steps below start with a downloaded firmware HEX. To assemble or edit it yourself, use the [source build](#rebuild-a-reference-image). Get a data-capable USB cable and [Python 3 for Windows](https://www.python.org/downloads/windows/). If HUG is missing, install it from [Theradome's Windows package](https://apps.theradome.com/downloads/HugApplication.exe) before starting.
+The Windows steps below start with a downloaded firmware HEX. Get a data-capable USB cable and install HUG if needed. [Theradome’s official Windows HUG installer](https://apps.theradome.com/downloads/HugApplication.exe) · [Build the HEX from source](#rebuild-a-reference-image)
 
 ## Check your helmet
 
@@ -11,8 +11,11 @@ Charge the helmet and connect it to Windows with the USB data cable. Look for it
 ## Download and verify the HEX
 
 1. Open the [LH40 volume fix release](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0). Under **Assets**, download `volume-settings.hex` and `SHA256SUMS` into the same folder. The public release downloads are available without a GitHub account.
-2. Download **Source code (zip)** from the same release and extract it into a separate folder. That folder contains the Windows preparation tool. It also contains the [source to rebuild the HEX](#rebuild-a-reference-image). [Build that produced the release HEX](https://github.com/qayshp/theradome-hug-research/actions/runs/46120466532)
-3. In PowerShell, set `$buildDir` to the folder holding the HEX and checksum. This checks both the downloaded checksum and the hash of the exact HEX tested on the helmet. Keep the window open for the next step.
+2. In File Explorer, open `SHA256SUMS` with Notepad. Before launching the prepared JAR, compare the input HEX SHA-256 reported by the preparer with the value in `SHA256SUMS` and the tested digest in the build notes. [Tested build and digest](volume-settings.md#button-requested-count-follow-up) · [Build that produced the release HEX](https://github.com/qayshp/theradome-hug-research/actions/runs/46120466532)
+
+### PowerShell checksum check
+
+To verify the HEX before preparation in PowerShell, set `$buildDir` to the folder holding the HEX and checksum. This checks both the downloaded checksum and the hash of the exact HEX tested on the helmet. Keep the window open if you plan to use the command-line preparer.
 
 ```powershell
 $buildDir = 'C:\path\to\downloaded\firmware'
@@ -25,11 +28,21 @@ if ($actual -ne $tested) { throw 'This HEX differs from the image tested on the 
 $actual
 ```
 
-For a local rebuild, compare the hash printed by the builder directly with `$tested` above, then continue to HUG preparation. The hardware results apply to that exact image. [Tested build and digest](volume-settings.md#button-requested-count-follow-up)
+For a local rebuild, compare the hash printed by the builder directly with `$tested` above, then continue to HUG preparation. The hardware results apply to that exact image.
 
 ## Prepare HUG on Windows
 
-Find the folder containing the installed **`HugUpgrade.exe`** and its adjacent **`jre`** folder. The preparation tool takes that launcher as input. Replace the example paths with your HUG and extracted repository folders. For a locally built image, set `$buildDir` to that build folder and `$hex` to its verified HEX. Choose a fresh JAR filename each time. [Installer fingerprints](discovery.md) · [Preparation tool](../tools/prepare_hug_update.py)
+Find the folder containing the installed **`HugUpgrade.exe`** and its adjacent **`jre`** folder. The preparer verifies the original launcher and firmware record layout, then writes a separate local JAR. It reports the input HEX SHA-256 and application address range. For the tested volume image, expect `0x1900–0xE03F`. Choose a fresh JAR filename each time. [Installer fingerprints](discovery.md) · [Record coverage](volume-settings.md#button-requested-count-follow-up)
+
+### Portable Windows preparer
+
+1. Sign in to GitHub, open a successful **Firmware Update Tools** run on `main` or a manual run, and download the **hug-bundle-preparer-windows-x64** or **hug-bundle-preparer-windows-arm64** artifact under **Artifacts**. Choose the build that matches your Windows system type. [Workflow runs](https://github.com/qayshp/theradome-hug-research/actions/workflows/update-tools.yml) · [Download help](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+2. Extract the Actions download. In File Explorer, choose **Extract All** on the portable ZIP inside it, then open **HUG Bundle Preparer.exe**. The app includes Python and has a link to Theradome’s separate HUG installer.
+3. Select the installed **HugUpgrade.exe**, the downloaded HEX, and the path to a new `.jar` file such as `HugLocal.jar`. Prepare the bundle and verify the displayed input HEX digest before launching it in HUG. [Checksum verification](#download-and-verify-the-hex)
+
+### Command-line preparer
+
+Install Python 3 for Windows and extract **Source code (zip)** from the firmware release. Replace the example paths with your HUG and extracted source folders. For a locally built image, set `$buildDir` to that build folder and `$hex` to its verified HEX. If your system runs Python 3 with `py -3`, use that in place of `python`. [Python 3 for Windows](https://www.python.org/downloads/windows/) · [Preparation script](../tools/prepare_hug_update.py)
 
 ```powershell
 $hugDir = 'C:\path\to\installed\HUG'
@@ -38,13 +51,16 @@ $bundle = Join-Path $buildDir 'HugLocal.jar'
 python tools/prepare_hug_update.py (Join-Path $hugDir 'HugUpgrade.exe') $hex $bundle
 ```
 
-The tool verifies the known launcher and HUG record layout, then writes a separate local JAR. Its output includes the HEX digest and the application address range. For the tested volume image, expect `0x1900–0xE03F` and the digest above. If your system runs Python 3 with `py -3`, use that in place of `python`. [Preparation tool](../tools/prepare_hug_update.py) · [Record coverage](volume-settings.md#button-requested-count-follow-up)
-
 Run the **Firmware Update Tools** workflow manually in GitHub Actions to verify bundle preparation. It checks the SHA-256 of Theradome’s installer and the published `lh40-volume-v1.0.0` HEX against pinned values before preparing a temporary JAR on the runner. [Update Tools workflow](../.github/workflows/update-tools.yml)
 
 ## Flash from the prepared HUG bundle
 
-Close other programs using the serial port. Use the bundled Java runtime to launch the prepared JAR from PowerShell. Leave the window open for the loader's response.
+Close other programs using the serial port. Use HUG’s bundled Java runtime to launch the prepared JAR from PowerShell. If you prepared the bundle in the portable app, set `$hugDir` to the installed HUG folder and `$bundle` to the JAR you saved. Leave the window open for the loader's response.
+
+```powershell
+$hugDir = 'C:\path\to\installed\HUG'
+$bundle = 'C:\path\to\HugLocal.jar'
+```
 
 ```powershell
 & (Join-Path $hugDir 'jre\bin\java.exe') -jar $bundle

@@ -93,6 +93,17 @@ def write_new_bundle(output, bundle):
         raise
 
 
+def prepare_file(launcher, hex_path, output):
+    """Write a new bundle and return the end address and both SHA-256 hashes."""
+    if output.suffix.lower() != ".jar":
+        raise ValueError("the output must be a .jar file")
+    firmware = hex_path.read_bytes()
+    end = validate_image(firmware)
+    bundle = prepare_bundle(launcher.read_bytes(), firmware)
+    write_new_bundle(output, bundle)
+    return end, hashlib.sha256(firmware).hexdigest(), hashlib.sha256(bundle).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("launcher", type=Path, help="the original installed HugUpgrade.exe")
@@ -102,15 +113,12 @@ def main():
     if args.output.suffix.lower() != ".jar":
         parser.error("the output must be a .jar file")
     try:
-        firmware = args.hex.read_bytes()
-        end = validate_image(firmware)
-        bundle = prepare_bundle(args.launcher.read_bytes(), firmware)
-        write_new_bundle(args.output, bundle)
+        end, firmware_hash, bundle_hash = prepare_file(args.launcher, args.hex, args.output)
     except (BadZipFile, KeyError, OSError, ValueError) as error:
         parser.exit(1, f"Bundle preparation failed: {error}\n")
     print(f"Application records: 0x{APPLICATION_START:04X} through 0x{end - 1:04X}")
-    print(f"Input HEX SHA-256: {hashlib.sha256(firmware).hexdigest()}")
-    print(f"Prepared {args.output} (JAR SHA-256 {hashlib.sha256(bundle).hexdigest()})")
+    print(f"Input HEX SHA-256: {firmware_hash}")
+    print(f"Prepared {args.output} (JAR SHA-256 {bundle_hash})")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/update-tools.yml'
+      - 'packaging/update-tools/**'
+      - 'packaging/windows/Tcl-license.terms'
+      - 'packaging/windows/Tk-license.terms'
+      - 'tools/hug_update_desktop.py'
       - 'tools/prepare_hug_update.py'
       - 'tools/verify_packages.py'
       - 'tests/test_prepare_hug_update.py'
@@ -14,6 +18,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/update-tools.yml'
+      - 'packaging/update-tools/**'
+      - 'packaging/windows/Tcl-license.terms'
+      - 'packaging/windows/Tk-license.terms'
+      - 'tools/hug_update_desktop.py'
       - 'tools/prepare_hug_update.py'
       - 'tools/verify_packages.py'
       - 'tests/test_prepare_hug_update.py'
@@ -66,3 +74,78 @@ jobs:
           innoextract --include HugUpgrade.exe --output-dir "$hug_dir" "$installer"
           python3 -B tools/prepare_hug_update.py "$hug_dir/app/HugUpgrade.exe" \
             "$firmware" "$hug_dir/HugLocal.jar"
+
+  package-windows:
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      BUILD_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13.17'
+          architecture: ${{ matrix.arch }}
+
+      - name: Install packaging dependencies
+        run: python -m pip install -r packaging/update-tools/requirements.txt
+
+      - name: Build the portable preparer ZIP
+        run: |
+          $dist = Join-Path $env:RUNNER_TEMP 'hug-preparer-dist'
+          $work = Join-Path $env:RUNNER_TEMP 'hug-preparer-work'
+          python -m PyInstaller --noconfirm --clean --distpath $dist --workpath $work packaging/update-tools/hug-bundle-preparer.spec
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          $app = Join-Path $dist 'HUG Bundle Preparer'
+          Copy-Item -LiteralPath 'packaging/update-tools/START HERE.txt' -Destination $app
+          $releaseDir = Join-Path $env:RUNNER_TEMP 'hug-preparer-release'
+          New-Item -ItemType Directory -Path $releaseDir | Out-Null
+          $zip = Join-Path $releaseDir "hug-bundle-preparer-windows-$env:BUILD_ARCH.zip"
+          python -m zipfile -c $zip $app
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path $zip -Leaf)" | Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+
+      - name: Test the executable extracted from the ZIP
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "hug-preparer-release/hug-bundle-preparer-windows-$env:BUILD_ARCH.zip"
+          $smokeDir = Join-Path $env:RUNNER_TEMP 'hug-preparer-smoke'
+          Expand-Archive -LiteralPath $zip -DestinationPath $smokeDir
+          $exe = Join-Path $smokeDir 'HUG Bundle Preparer/HUG Bundle Preparer.exe'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          foreach ($variable in 'PYTHONHOME', 'PYTHONPATH', 'TCL_LIBRARY', 'TK_LIBRARY') {
+            [Environment]::SetEnvironmentVariable($variable, $null, 'Process')
+          }
+          $smoke = Start-Process -FilePath $exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru
+          if (-not $smoke.WaitForExit(90000)) {
+            $smoke.Kill()
+            throw 'The packaged app self-test timed out.'
+          }
+          if ($smoke.ExitCode -ne 0) {
+            throw "The packaged app self-test failed with exit code $($smoke.ExitCode)."
+          }
+
+      - name: Upload the tested ZIP and checksum
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hug-bundle-preparer-windows-${{ matrix.arch }}
+          path: ${{ runner.temp }}/hug-preparer-release/
+          compression-level: 0
+          if-no-files-found: error
