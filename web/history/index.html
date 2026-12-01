@@ -12,22 +12,18 @@
 </head>
 <body>
   <header class="top"><span class="wordmark"><b>LH40</b> History</span>
-    <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md">Connection guide</a>
+    <nav aria-label="Help">
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md">User guide</a>
+    </nav>
   </header>
   <main>
-    <h1>Treatment history</h1>
+    <div class="intro">
+      <h1>Treatment history</h1>
+      <p>Import a CSV or read your EVO LH40 over USB. Your treatments stay in this browser profile on this device.</p>
+    </div>
+    <noscript><p>Enable JavaScript to use the archive.</p></noscript>
     <div class="layout">
-      <section class="panel connect" aria-labelledby="import-title">
-        <h2 id="import-title">Import from USB</h2>
-        <p>Plug in your charged LH40 with a data cable. Keep it off your head and close other apps using the port.</p>
-        <label for="login">Helmet login</label>
-        <input type="password" id="login" name="helmet-login" autocomplete="current-password" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
-        <small id="login-help">Enter or autofill the four characters for a fresh session. The app adds the carriage return. <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md#where-the-login-comes-from">Where does the login come from?</a></small>
-        <button type="button" id="connect" disabled>Connect and import</button>
-        <button type="button" id="cancel" class="secondary" hidden>Cancel import</button>
-        <p role="status" aria-live="polite" id="status">Checking browser support…</p>
-        <noscript>Enable JavaScript to use the local archive and connect to the helmet.</noscript>
-      </section>
       <section class="panel archive" aria-labelledby="archive-title">
         <div class="archive-head">
           <div><h2 id="archive-title">Local archive</h2>
@@ -38,22 +34,37 @@
             <button type="button" class="secondary" id="export" disabled>Export CSV</button>
           </div>
         </div>
-        <p id="csv-help">Choose a <strong>treatments.csv</strong> from the desktop app or a previous browser export for this helmet.</p>
+        <p id="csv-help">Use a <strong>treatments.csv</strong> from the desktop app or a previous web export. You can import it with the helmet disconnected.</p>
         <p role="status" id="csv-status"></p>
-        <div id="empty" hidden><strong>No treatments saved yet</strong><p>Import a CSV backup or read the latest 50 treatments over USB.</p></div>
         <div id="records" hidden>
           <div class="scroll" tabindex="0" aria-label="Treatment records">
-            <table><thead><tr><th scope="col">Session</th><th scope="col">Finished · helmet time</th><th scope="col">Battery (V)</th><th scope="col">Temp (°C)</th><th scope="col">Current (mA)</th></tr></thead>
+            <table><thead><tr><th scope="col">Treatment</th><th scope="col">Finished (helmet time)</th><th scope="col">Battery (V)</th><th scope="col">Temp (°C)</th><th scope="col">Laser current (mA)</th></tr></thead>
               <tbody id="rows"></tbody></table>
           </div>
-          <div id="pages" hidden><button type="button" class="secondary" id="newer">Newer</button><span id="page"></span><button type="button" class="secondary" id="older">Older</button></div>
+          <div id="pages" role="group" aria-label="Archive pages" hidden><button type="button" class="secondary" id="newer">Newer</button><span id="page" role="status"></span><button type="button" class="secondary" id="older">Older</button></div>
         </div>
         <div class="archive-foot">
-          <p>Use one helmet per browser profile. Export a backup before clearing site data.</p>
-          <button type="button" class="text" id="raw" hidden>Save latest raw log</button>
+          <p>Use one helmet per browser profile.</p>
+          <button type="button" class="text" id="raw" hidden>Download latest raw USB log</button>
         </div>
       </section>
+      <section class="panel connect" aria-labelledby="import-title">
+        <h2 id="import-title">Import from USB</h2>
+        <p>Read up to 50 completed treatments from an EVO LH40 running revision 126.6. Connect the charged helmet with a USB data cable and keep it off your head. Close HUG and other apps using the port.</p>
+        <label for="login">Helmet login</label>
+        <input type="password" id="login" name="helmet-login" autocomplete="current-password" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
+        <small id="login-help">Enter the four characters for a new USB session. <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md#where-the-login-comes-from">About the helmet login</a></small>
+        <button type="button" id="connect" disabled>Connect and import</button>
+        <button type="button" id="cancel" class="secondary" hidden>Cancel import</button>
+        <p role="status" id="status">Checking USB support…</p>
+      </section>
     </div>
+    <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Where your data is stored</h2>
+      <p>History Web saves treatment records and the latest raw USB log in this browser’s site data (IndexedDB). It does not upload them, your CSV, or your helmet login. The login goes directly to the helmet over USB when needed.</p>
+      <p>To move your records to another browser profile or device, use <strong>Export CSV</strong> and import the file there. Export a backup before clearing site data. Private browsing can discard records when the session ends.</p>
+      <p>GitHub Pages serves the app files and logs visitor IP addresses for security. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a></p>
+    </section>
   </main>
 </body>
 </html>

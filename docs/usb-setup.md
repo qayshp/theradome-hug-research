@@ -17,7 +17,7 @@ Use a USB **data** cable. The EVO LH40 we tested has an FTDI FT-X USB-to-serial 
 3. Use **Extract All** on the ZIP. Find the folder containing `FTDIBUS.inf` and `FTDIPORT.inf`. For the x64 ZIP, use the folder you extracted to. For the ARM64 ZIP, open `ARM64/Release/` inside it. In Device Manager, right-click the FTDI entry with a warning, choose **Update driver > Browse my computer for drivers**, select that folder, and click **Next**.
 4. If **USB Serial Converter** shows **OK** but **USB Serial Port** still shows **Code 28**, update **USB Serial Port** too, using the same folder. Both entries were needed on our ARM64 laptop. Check **Ports (COM & LPT)** again and close other programs using that port before connecting with your tool. [FTDI Windows 10/11 manual installation guide](https://ftdichip.com/wp-content/uploads/2023/11/AN_396_FTDI_Drivers_Installation_Guide_for_Windows_10_11.pdf#page=9) · [How we got COM7 working](usb-clock-details.md#windows-arm64-driver-setup)
 
-The FTDI driver exposes the COM port. The [History desktop app’s HUG setup](laptop-history.md#windows-download) supplies the separate software used for helmet communication. A browser-based History app could use the same port through Web Serial after you grant the site access. [Web Serial documentation](https://developer.chrome.com/docs/capabilities/serial/)
+The FTDI driver exposes the COM port. The desktop History app uses the original HUG installation for device login. History Web uses the same COM port through Web Serial after you select it in the browser. [Desktop HUG setup](laptop-history.md#windows-download) · [History Web USB setup](history-web.md#first-usb-import)
 
 ## macOS
 

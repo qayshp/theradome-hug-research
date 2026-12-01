@@ -1,39 +1,47 @@
-# Read treatment history on a MacBook
+# Use History Web
 
-History Web is a GitHub Pages prototype for the EVO LH40 reporting application revision 126 and bootloader revision 6. It reads the completed-treatment display over Web Serial. GitHub serves the page and its static assets. The helmet login, treatment records, and exports are processed on the computer running the browser. [Open History Web](https://qayshp.github.io/theradome-hug-research/)
-
-## Where the login comes from
-
-Theradome’s HUG software performs the device login internally. We found no owner password or password-setup step in the HUG workflow we examined. The desktop History app can invoke that routine from an official HUG download on your computer. The Mac download includes the vendor's Intel Java runtime and serial library. Physical USB verification of the desktop History app was on Windows. [Official Mac HUG ZIP](https://apps.theradome.com/downloads/HugApplication-V200.zip) · [Desktop History setup](laptop-history.md#run-from-source)
-
-For a fresh browser session you need the four-character device login from an authorized source. If you already have it, you can enter it or use a password manager to fill the field. Enter just the four characters. The browser app adds the carriage return when the helmet asks for the login. History Web stores treatment data locally and clears the login field when the import starts. A password manager you choose controls its own saved copy.
-
-Stock HUG expects Java and a native serial library to perform its login. The website uses Web Serial directly and has no HUG runtime. Opening stock HUG to establish a session for the website can start the board self-test if diagnostics are already open. For a read-only import using HUG’s own login, use the desktop History app. [HUG discovery behavior](java.md#stock-post-transfer-communication)
+History Web keeps an LH40 treatment archive in your browser profile on this device. Import a desktop or web CSV, or read the latest completed treatments directly from an EVO LH40 that reports revision 126.6 (application 126, bootloader 6). [Open History Web](https://qayshp.github.io/theradome-hug-research/)
 
 ## Import an existing treatment CSV
 
-1. On Windows, open LH40 History and look in **Settings → Archive folder** for `treatments.csv`. The default file is `%LOCALAPPDATA%\Theradome\LH40-history\treatments.csv`. If you want the records on a MacBook, copy that file to the Mac.
+1. In the desktop LH40 History app, open **Settings → Archive folder** and find `treatments.csv`. The default on Windows is `%LOCALAPPDATA%\Theradome\LH40-history\treatments.csv`. Copy the file to the device where you want to use History Web.
 2. Open History Web in the browser profile where you want to keep the records. Under **Local archive**, select **Import CSV** and choose the file. This also works with a previous **Export CSV** from History Web. The file is read locally. You can do this with the helmet disconnected and the login field empty. [Open History Web](https://qayshp.github.io/theradome-hug-research/)
 3. Check the counts for **new**, **already saved**, and **archived**. Importing the same file again adds zero records. An older backup can fill gaps even after a newer USB import. A malformed file or a treatment number with conflicting data stops the whole import before any rows are saved.
 
-Use files from the same helmet in each archive. The CSV has no device identifier. The import preserves the helmet’s dates, local times, reported weekdays and measurements. Your desktop file and latest raw USB log stay as they were. To transfer later changes to another computer or browser profile, use **Export CSV** and import the resulting file there.
+Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number. **Export CSV** downloads the full archive.
 
 <a id="first-import"></a>
 
 ## First USB import
 
-1. On the MacBook, open the site in desktop Chrome or Edge. Plug the charged helmet in with a USB data cable, keep it off your head and pointed away from eyes, and close any app using its serial port. If macOS asks whether to allow the accessory, choose **Allow**. [USB setup for macOS, Windows, and Linux](usb-setup.md)
+1. Open the site in desktop Chrome or Edge. Plug the charged helmet in with a USB data cable, keep it off your head and pointed away from eyes, and close any app using its serial port. If macOS asks whether to allow the accessory, choose **Allow**. [USB setup for Windows, macOS, and Linux](usb-setup.md)
 2. Enter your authorized device login in **Helmet login**. This is the helmet’s diagnostics login. It is separate from your GitHub or computer password. A fresh session requires it. An already-open diagnostics session can be read with the field empty. The prototype performs the login locally without the HUG Java helper.
 3. Click **Connect and import**, select the FTDI serial port, and click **Connect** in the browser chooser. If the page asks you to hold the master switch, hold it until the helmet speaks its revision, then release. Keep the cable attached and let the page finish. The spoken revision signals when the helmet is ready to listen. [Switch and USB timing](usb-clock-details.md#what-the-com7-sessions-showed)
-4. Look for **Import complete** and the new and archived counts. A second import of the same display should add zero records. Reopening the site in the same browser profile should show the archive. **Export CSV** saves all archived rows. **Save latest raw log** saves the most recent complete treatment display, with its completed-treatment count in the filename.
+4. Look for **USB import complete** and the new and archived counts. A second import of the same display adds zero records. If your archive started partway through the helmet’s history, older treatment numbers can be outside the archive because the helmet holds only the latest 50. **Download latest raw USB log** saves the latest successful USB treatment display, with its completed-treatment count in the filename.
 
 If the chooser is empty, check the data cable, accessory approval and OS serial port. If the port is present but busy, close HUG, the desktop History app or another browser tab using it. If the helmet doesn't confirm the login, the prototype closes the port after one attempt. After an interrupted read, the archive keeps its previous successful import. [Driver and port troubleshooting](usb-setup.md) · [Desktop History app](laptop-history.md)
 
-## What the prototype reads and stores
+## Where the login comes from
 
-After a recognized diagnostics banner, the app checks the menu, reads the parameter display for the revisions and completed-treatment count, then requests the treatment log. At the end of a completed read it sends Escape to exit diagnostics and closes the port. The clock and firmware operations are absent from this importer. The parameter display and login are discarded. [Serial implementation](../web/history/serial.js)
+Theradome’s HUG software performs the device login internally. We found no owner password or password-setup step in the HUG workflow we examined. If you lack the code, the desktop History app can use the official HUG login locally and write a CSV you can import in History Web. The Mac HUG download includes the vendor’s Intel Java runtime and serial library. Physical USB verification of the desktop History app was on Windows. [Desktop History setup](laptop-history.md#run-from-source) · [Official Mac HUG ZIP](https://apps.theradome.com/downloads/HugApplication-V200.zip)
 
-The helmet keeps the latest 50 completed treatments. Each successful read merges into a single-helmet archive by treatment number. Missing numbers are reported, and conflicting records stop the import. One local IndexedDB transaction saves the treatment rows and the latest raw treatment display. Use one helmet per browser profile. Browser storage belongs to the site origin (`https://qayshp.github.io`) and the profile on this computer. Other projects served from that same origin share the browser's storage boundary. Clearing site data or closing a private browsing session can remove your archive. Export the CSV to keep a backup. [Archive logic](../web/history/archive.js) · [How the helmet stores treatments](../model/eeprom.md)
+For a fresh browser USB session, enter just the four characters or use a password manager. History Web clears the field when the import starts and sends the login directly to the helmet over USB when requested. Your password manager handles any copy you save there.
+
+History Web uses Web Serial directly. Opening stock HUG to establish a session for the website can start the board self-test if diagnostics are already open. For a read-only import using HUG’s own login, use the desktop History app. [HUG discovery behavior](java.md#stock-post-transfer-communication)
+
+<a id="what-the-prototype-reads-and-stores"></a>
+
+## Where your data is stored
+
+History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display and count, replacing the previous display. CSV imports affect the treatment rows. **Export CSV** downloads all archived rows. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
+
+The archive belongs to the browser profile on this device and the site origin (`https://qayshp.github.io`). Pages on that same origin share the browser’s storage boundary. The archive persists across reloads in the same profile. Export a CSV backup before clearing site data or switching devices or profiles. Private browsing can discard the archive when the session ends. [How browsers store site data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+
+GitHub Pages serves the static app files and logs visitor IP addresses for security. History Web has no analytics or upload code. It does not send your treatment records, CSV, raw USB log, or helmet login to GitHub or another server. The page’s Content Security Policy blocks script network connections and form submissions. [GitHub Pages data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) · [Page source](../web/history/index.html)
+
+### What a USB import reads
+
+The app checks the diagnostics menu, reads the parameter display for the revisions and completed-treatment count, then reads the treatment log. At the end of a completed read it sends Escape to exit diagnostics and closes the port. It discards the parameter display and login. [Serial implementation](../web/history/serial.js) · [How the helmet stores treatments](../model/eeprom.md)
 
 ## Verification
 
