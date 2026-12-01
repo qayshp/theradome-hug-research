@@ -15,12 +15,17 @@ function report(message, error = false, element = byId("status")) {
   element.dataset.error = String(error);
 }
 
+function reportUsbReady() {
+  report(navigator.serial
+    ? "Start the USB import, then hold the master switch when prompted."
+    : "For USB import, open this page in desktop Chrome or Edge. You can still import a CSV here.");
+}
+
 function render() {
   const count = history.length;
   byId("summary").textContent = count
     ? count + (count === 1 ? " treatment saved" : " treatments saved") + " in this browser."
-    : "Treatments stay in this browser.";
-  byId("empty").hidden = count > 0;
+    : "No treatments saved yet.";
   byId("records").hidden = count === 0;
   byId("export").disabled = count === 0;
   const end = Math.max(0, count - page * pageSize);
@@ -54,7 +59,7 @@ function showImportResult(saved, message, status) {
   render();
   if (saved.gaps.length) {
     const ranges = saved.gaps.map(([first, last]) => first === last ? String(first) : first + "–" + last);
-    message += "\nMissing treatment numbers: " + ranges.join(", ") + ".";
+    message += "\nTreatment numbers outside this archive: " + ranges.join(", ") + ".";
   }
   report(message, false, status);
 }
@@ -67,6 +72,7 @@ async function importCsv(event) {
   const status = byId("csv-status");
   readingFile = true;
   updateControls();
+  reportUsbReady();
   report("Reading CSV…", false, status);
   try {
     // Even a quoted six-column export with every possible session fits in 8 MiB.
@@ -102,10 +108,10 @@ async function connect() {
     byId("cancel").hidden = true;
     const saved = await saveImport(rawLog, completedCount);
     byId("raw").hidden = false;
-    showImportResult(saved, "Import complete. " + saved.addedCount + " new, " + saved.rows.length + " archived.");
+    showImportResult(saved, "USB import complete. " + saved.addedCount + " new, " + saved.rows.length + " archived.");
   } catch (error) {
     if (error.name === "NotFoundError" || error.name === "AbortError" || connection.signal.aborted) {
-      report("Import cancelled.");
+      report("USB import cancelled.");
     } else {
       report(error.message || "Import failed. Check the USB connection and try again.", true);
     }
@@ -138,7 +144,7 @@ byId("raw").addEventListener("click", async () => {
     if (!capture) throw new Error("The saved capture could not be found.");
     download("treatments-count-" + capture.completedCount + ".txt", capture.rawLog, "text/plain;charset=utf-8");
   } catch (error) {
-    report(error.message, true);
+    report(error.message, true, byId("csv-status"));
   }
 });
 
@@ -147,11 +153,10 @@ try {
   byId("raw").hidden = !(await readLatestCapture());
   archiveReady = true;
   render();
-  report(navigator.serial
-    ? "Start the import first. Hold the master switch only when prompted."
-    : "USB import needs a browser with Web Serial. On a Mac, open this page in desktop Chrome or Edge.");
+  reportUsbReady();
 } catch {
-  byId("summary").textContent = "Browser storage unavailable.";
-  report("Allow this site to use local storage, then reload before importing.", true);
+  byId("summary").textContent = "Archive unavailable.";
+  report("The page couldn’t open its browser site data. Try reloading or check whether your browser blocks site data.", true, byId("csv-status"));
+  report("USB import requires a working local archive.", true);
 }
 updateControls();
