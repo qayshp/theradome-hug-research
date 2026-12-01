@@ -2,6 +2,8 @@
 
 This repository contains the LH40 History app, a firmware volume fix, and research on Theradome’s HUG updater and helmet firmware.
 
+For either tool, start with [USB setup and FTDI driver downloads](docs/usb-setup.md) if you need to connect a helmet.
+
 <a name="save-treatment-history-and-check-the-clock"></a>
 
 ## LH40 History app

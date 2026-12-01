@@ -17,4 +17,7 @@ HUG Bundle Preparer for Windows
 Firmware preparation and update guide
 https://github.com/qayshp/theradome-hug-research/blob/main/docs/custom-firmware.md#prepare-hug-on-windows
 
+USB setup and FTDI driver downloads for connecting the helmet with HUG
+https://github.com/qayshp/theradome-hug-research/blob/main/docs/usb-setup.md#windows
+
 Bundled runtime notices are under _internal\notices.

@@ -28,7 +28,10 @@ LH40 History for Windows
 The archive, chart and raw USB captures are stored locally. If you already
 have a treatments.csv archive, choose its existing folder in Settings.
 
-Guide and driver setup
+History app guide
 https://github.com/qayshp/theradome-hug-research/blob/main/docs/laptop-history.md
+
+USB setup and FTDI driver downloads (Windows x64 and ARM64)
+https://github.com/qayshp/theradome-hug-research/blob/main/docs/usb-setup.md#windows
 
 Third-party notices are in _internal\notices.

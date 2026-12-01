@@ -4,11 +4,13 @@ These observations come from one EVO LH40 and the archived HUG application image
 
 ## Windows ARM64 driver setup
 
+We downloaded the **FTDI Windows Desktop 2.12.36.20 ARM64 WHQL** package directly from FTDI. The archived download is `CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip`. Its SHA-256 is `c3e8b116ed63627f3a8695af2a803444d02048fe955bb6cda3c44d97847fdb17`. [Exact FTDI download used](https://ftdichip.com/wp-content/uploads/2026/09/CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip)
+
 1. Device Manager initially reported Code 28. After the FTDI driver was first installed, the USB Serial Converter showed **OK**, but its USB Serial Port child still showed Code 28. The other listed COM ports belonged to Bluetooth.
 2. The serial-port child needed its own driver association. In Device Manager, the owner updated the child from the extracted FTDI Windows ARM64 driver package, selecting the folder containing `ftdiport.inf`.
 3. Windows then showed **USB Serial Port (COM7)** with status **OK**. The COM number is assigned by Windows on that computer. It establishes that the USB bridge is available. The later serial exchange established that the helmet controller responded.
 
-[FTDI VCP driver downloads](https://ftdichip.com/drivers/vcp-drivers/) · [FTDI Windows installation guide](https://ftdichip.com/wp-content/uploads/2022/05/AN_396-FTDI-Drivers-Installation-Guide-for-Windows-10_11.pdf) · [Live verification](verification.md#live-evo-lh40-tests)
+[Driver downloads and setup for Windows, macOS, and Linux](usb-setup.md) · [Live verification](verification.md#live-evo-lh40-tests)
 
 The same data cable initially showed charging on a wall adapter and no apparent charging on the PC. Later, after a disconnect and reconnect to the laptop, the switch faded between orange and yellow and then held green. In ordinary operation that sequence supports charging and a charge-complete indication on this laptop. USB current was unmeasured in both observations. Board Test can also show steady green, so a post-flash green light needs the context of the serial reply and calibration prompts. [Later laptop charging observation](volume-settings.md#what-the-switch-light-indicated) · [Post-flash checks](board-test-recovery.md#recover-after-a-successful-transfer)
 
