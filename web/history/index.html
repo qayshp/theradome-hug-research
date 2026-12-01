@@ -12,7 +12,8 @@
 </head>
 <body>
   <header class="top"><span class="wordmark"><b>LH40</b> History</span>
-    <nav aria-label="Help">
+    <nav aria-label="Page navigation">
+      <a id="insights-link" href="#insights" hidden>Charts</a>
       <a href="#privacy">Privacy</a>
       <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md">User guide</a>
     </nav>
@@ -59,9 +60,85 @@
         <p role="status" id="status">Checking USB support…</p>
       </section>
     </div>
+    <section class="insights" aria-labelledby="insights-title" id="insights" hidden>
+      <div class="insights-head">
+        <div>
+          <h2 id="insights-title">Treatment insights</h2>
+          <p>Based on completed treatments in this archive.</p>
+        </div>
+        <div class="insights-range">
+          <label for="activity-range">Activity range</label>
+          <select id="activity-range">
+            <option value="3">Last 3 months</option>
+            <option value="6" selected>Last 6 months</option>
+            <option value="12">Last 12 months</option>
+            <option value="all">All recorded months</option>
+          </select>
+        </div>
+      </div>
+      <div class="insight-grid">
+        <section class="panel" aria-labelledby="monthly-title">
+          <h3 id="monthly-title">Monthly consistency</h3>
+          <p class="insight-note">Number of treatments and days with at least one treatment.</p>
+          <ul class="bar-list monthly" id="monthly-chart"></ul>
+          <p class="insight-note" id="monthly-note"></p>
+        </section>
+        <section class="panel" aria-labelledby="time-title">
+          <h3 id="time-title">Time of day</h3>
+          <p class="insight-note">When treatments finished, using the helmet’s clock.</p>
+          <ul class="bar-list" id="time-chart"></ul>
+          <p class="insight-note" id="time-note" hidden>No saved treatments in this range.</p>
+          <h3 class="streak-title">Streaks in the full archive</h3>
+          <dl class="streak-list">
+            <div><dt>Consecutive weeks</dt><dd id="week-streak"></dd></div>
+            <div><dt>Consecutive days</dt><dd id="day-streak"></dd></div>
+          </dl>
+          <p class="insight-note">Weeks start on Monday. A current streak can continue from the previous week or day.</p>
+        </section>
+        <section class="panel voltage-panel" aria-labelledby="voltage-title">
+          <div class="insights-head">
+            <div>
+              <h3 id="voltage-title">Battery voltage</h3>
+              <p class="insight-note" id="voltage-description">Voltage at the end of each treatment. Rises between consecutive treatments suggest charging.</p>
+            </div>
+            <div class="insights-range">
+              <label for="battery-range">Treatments shown</label>
+              <select id="battery-range">
+                <option value="50">Latest 50</option>
+                <option value="100" selected>Latest 100</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+          </div>
+          <canvas id="voltage-chart" role="img" aria-labelledby="voltage-title" aria-describedby="voltage-description"></canvas>
+          <p class="voltage-legend"><span>○ Likely charge</span><span>◆ Possible top-up</span></p>
+          <div class="voltage-detail">
+            <label for="voltage-treatment">Inspect treatment</label>
+            <input type="range" id="voltage-treatment" min="0" max="0" value="0" disabled>
+            <output id="voltage-point" for="voltage-treatment"></output>
+          </div>
+          <div class="battery-summary">
+            <div>
+              <h4>Between likely charges</h4>
+              <p id="battery-typical"></p>
+            </div>
+            <div>
+              <h4>Estimate at the last treatment</h4>
+              <p id="battery-estimate"></p>
+              <p class="insight-note">The log cannot measure charge or standby drain since that finish. A USB import reads the stored log.</p>
+            </div>
+            <div>
+              <h4>Data freshness</h4>
+              <p id="battery-latest"></p>
+              <p id="last-usb"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
     <section class="privacy" id="privacy" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Where your data is stored</h2>
-      <p>History Web saves treatment records and the latest raw USB log in this browser’s site data (IndexedDB). It does not upload them, your CSV, or your helmet login. The login goes directly to the helmet over USB when needed.</p>
+      <p>History Web stores treatment records, the latest raw USB log, and the time of that USB import in this browser’s site data (IndexedDB). It creates charts in the browser and never uploads your records, CSV, USB log, or helmet login. The login goes directly to the helmet over USB when needed.</p>
       <p>To move your records to another browser profile or device, use <strong>Export CSV</strong> and import the file there. Export a backup before clearing site data. Private browsing can discard records when the session ends.</p>
       <p>GitHub Pages serves the app files and logs visitor IP addresses for security. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a></p>
     </section>

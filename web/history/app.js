@@ -1,6 +1,7 @@
 import { chooseHelmetPort, importTreatments } from "./serial.js";
 import { loadHistory, readLatestCapture, saveCsvHistory, saveImport, serializeHistory } from "./archive.js";
 import { parseHistoryCsv } from "./csv.js";
+import { renderInsights } from "./insights.js";
 
 const byId = id => document.getElementById(id);
 const pageSize = 10;
@@ -9,6 +10,7 @@ let page = 0;
 let connection;
 let readingFile = false;
 let archiveReady = false;
+let latestCapture;
 
 function report(message, error = false, element = byId("status")) {
   element.textContent = message;
@@ -57,6 +59,7 @@ function showImportResult(saved, message, status) {
   history = saved.rows;
   page = 0;
   render();
+  renderInsights(history, latestCapture);
   if (saved.gaps.length) {
     const ranges = saved.gaps.map(([first, last]) => first === last ? String(first) : first + "–" + last);
     message += "\nTreatment numbers outside this archive: " + ranges.join(", ") + ".";
@@ -107,6 +110,7 @@ async function connect() {
     login = "";
     byId("cancel").hidden = true;
     const saved = await saveImport(rawLog, completedCount);
+    latestCapture = saved.capture;
     byId("raw").hidden = false;
     showImportResult(saved, "USB import complete. " + saved.addedCount + " new, " + saved.rows.length + " archived.");
   } catch (error) {
@@ -150,9 +154,11 @@ byId("raw").addEventListener("click", async () => {
 
 try {
   history = await loadHistory();
-  byId("raw").hidden = !(await readLatestCapture());
+  latestCapture = await readLatestCapture();
+  byId("raw").hidden = !latestCapture;
   archiveReady = true;
   render();
+  renderInsights(history, latestCapture);
   reportUsbReady();
 } catch {
   byId("summary").textContent = "Archive unavailable.";

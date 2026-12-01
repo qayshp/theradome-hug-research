@@ -35,7 +35,7 @@ jobs:
       - name: Collect public site files
         run: |
           mkdir public
-          for file in index.html styles.css app.js archive.js csv.js serial.js; do
+          for file in index.html styles.css app.js archive.js csv.js serial.js insights.js activity.js battery.js voltage-chart.js; do
             test -f "web/history/$file" && test ! -L "web/history/$file" || exit 1
             cp "web/history/$file" public/
           done

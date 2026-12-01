@@ -162,7 +162,9 @@ function saveRows(rows, rawCapture) {
 }
 
 export async function saveImport(text, completedCount) {
-  return saveRows(parseTreatments(text, completedCount), {rawLog: text, completedCount});
+  const capture = {rawLog: text, completedCount, importedAt: Date.now()};
+  const saved = await saveRows(parseTreatments(text, completedCount), capture);
+  return {...saved, capture};
 }
 
 export function saveCsvHistory(rows) {
