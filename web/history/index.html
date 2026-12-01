@@ -32,9 +32,15 @@
         <div class="archive-head">
           <div><h2 id="archive-title">Local archive</h2>
             <p id="summary">Loading saved treatments…</p></div>
-          <button type="button" class="secondary" id="export" disabled>Export CSV</button>
+          <div class="archive-actions">
+            <button type="button" class="secondary" id="import-csv" aria-describedby="csv-help" disabled>Import CSV</button>
+            <input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Treatment history CSV" hidden>
+            <button type="button" class="secondary" id="export" disabled>Export CSV</button>
+          </div>
         </div>
-        <div id="empty" hidden><strong>No treatments saved yet</strong><p>Your first import can read up to 50 completed treatments.</p></div>
+        <p id="csv-help">Choose a <strong>treatments.csv</strong> from the desktop app or a previous browser export for this helmet.</p>
+        <p role="status" id="csv-status"></p>
+        <div id="empty" hidden><strong>No treatments saved yet</strong><p>Import a CSV backup or read the latest 50 treatments over USB.</p></div>
         <div id="records" hidden>
           <div class="scroll" tabindex="0" aria-label="Treatment records">
             <table><thead><tr><th scope="col">Session</th><th scope="col">Finished · helmet time</th><th scope="col">Battery (V)</th><th scope="col">Temp (°C)</th><th scope="col">Current (mA)</th></tr></thead>

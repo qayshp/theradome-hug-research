@@ -55,6 +55,23 @@ test("disjoint captures expose inclusive gaps; later overlap can fill them", () 
   assert.deepEqual(mergeHistory(start.rows, sequence.slice(3, 5)).gaps, [[1, 2]]);
 });
 
+test("a CSV can restore older sessions or fill gaps without any overlapping records", () => {
+  const records = rows(8);
+  const recent = [records[4], records[7]];
+  const options = {source: "csv"};
+  const restored = mergeHistory(recent, records.slice(0, 4), options);
+  assert.equal(restored.addedCount, 4);
+  assert.deepEqual(restored.gaps, [[6, 7]]);
+  const filled = mergeHistory(restored.rows, records.slice(5, 7), options);
+  assert.deepEqual(filled.rows, records);
+  assert.deepEqual(filled.gaps, []);
+  assert.equal(mergeHistory(records, records, options).addedCount, 0);
+  assert.deepEqual(mergeHistory(records, [], options).rows, records);
+  const conflicting = {...recent[1], laser_current_ma: 12};
+  assert.throws(() => mergeHistory(recent, [records[0], conflicting], options), /Treatment 8 conflicts/);
+  assert.deepEqual(recent, [records[4], records[7]]);
+});
+
 test("CSV matches the desktop schema, precision and ordering after a clock adjustment", () => {
   const records = rows(2);
   records[1].finished_at_helmet_local = "2025-12-31 00:00:00";

@@ -1,11 +1,18 @@
 // The helmet reports local civil time and a separate weekday. Preserve both.
-const columns = [
+export const columns = [
   "session_number", "finished_at_helmet_local", "helmet_weekday",
   "battery_voltage_v", "temperature_c", "laser_current_ma",
 ];
 const rowPattern = /^(\d{1,5})\s+(\d{2})\/(\d{2})\/(\d{4})\s+(SUN|MON|TUE|WED|THU|FRI|SAT)\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{1,3}\.\d{2})\s+(\d{1,3}\.\d{2})\s+(\d{1,3}\.\d{2})$/;
 const titlePattern = /^\*+ TREATMENTS COMPLETED LOG \*+$/;
 const headers = "# Date DOW Time Battery Temp(C) Laser Current(mA)";
+
+export function isValidHelmetTime(stamp) {
+  // Use UTC only to validate the calendar, never to convert the recorded time.
+  const iso = stamp.replace(" ", "T") + ".000Z";
+  const date = new Date(iso);
+  return !stamp.startsWith("0000") && Number.isFinite(date.getTime()) && date.toISOString() === iso;
+}
 
 function parseRow(line, expectedNumber) {
   const match = line.match(rowPattern);
@@ -14,11 +21,8 @@ function parseRow(line, expectedNumber) {
   if (Number(number) !== expectedNumber) {
     throw new Error("Treatment numbers do not match the reported completed-treatment count.");
   }
-  // Use UTC only to validate the calendar, never to convert the recorded time.
   const stamp = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-  const iso = stamp.replace(" ", "T") + ".000Z";
-  const date = new Date(iso);
-  if (year === "0000" || !Number.isFinite(date.getTime()) || date.toISOString() !== iso) {
+  if (!isValidHelmetTime(stamp)) {
     throw new Error(`Invalid helmet date or time for treatment ${number}.`);
   }
   const measurements = values.map(Number);
@@ -70,7 +74,7 @@ function indexRows(rows) {
   return indexed;
 }
 
-export function mergeHistory(history, capture) {
+export function mergeHistory(history, capture, {source = "usb"} = {}) {
   const table = indexRows(history);
   const incoming = indexRows(capture);
   let overlap = 0;
@@ -84,7 +88,9 @@ export function mergeHistory(history, capture) {
     }
     table.set(number, row);
   }
-  if (history.length && !overlap &&
+  // A live counter can reset. A CSV backup can legitimately predate every
+  // saved record or fill an older gap without overlapping a single row.
+  if (source === "usb" && history.length && !overlap &&
       (!capture.length || capture[0].session_number <= history[history.length - 1].session_number)) {
     throw new Error("The treatment counter may have reset, or this archive belongs to another helmet.");
   }
@@ -139,20 +145,28 @@ export function readLatestCapture() {
   return withArchive(["captures"], "readonly", store => store.get("latest"));
 }
 
-export async function saveImport(text, completedCount) {
-  const capture = parseTreatments(text, completedCount);
-  return withArchive(["treatments", "captures"], "readwrite", store => store.getAll(), (history, tx) => {
-    const result = mergeHistory(history, capture);
+function saveRows(rows, rawCapture) {
+  const stores = rawCapture ? ["treatments", "captures"] : ["treatments"];
+  return withArchive(stores, "readwrite", store => store.getAll(), (history, tx) => {
+    const result = mergeHistory(history, rows, {source: rawCapture ? "usb" : "csv"});
     if (result.addedCount) {
       const existing = new Set(history.map(row => row.session_number));
       const store = tx.objectStore("treatments");
-      for (const row of capture) {
+      for (const row of rows) {
         if (!existing.has(row.session_number)) store.add(row);
       }
     }
-    tx.objectStore("captures").put({rawLog: text, completedCount}, "latest");
+    if (rawCapture) tx.objectStore("captures").put(rawCapture, "latest");
     return result;
   });
+}
+
+export async function saveImport(text, completedCount) {
+  return saveRows(parseTreatments(text, completedCount), {rawLog: text, completedCount});
+}
+
+export function saveCsvHistory(rows) {
+  return saveRows(rows);
 }
 
 export function serializeHistory(rows) {

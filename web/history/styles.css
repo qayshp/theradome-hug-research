@@ -27,8 +27,11 @@ button:disabled { opacity: .48; cursor: default; }
 :focus-visible { outline: 3px solid #167caa; outline-offset: 3px; }
 .connect button { width: 100%; margin-top: 1rem; }
 .secondary { background: white; color: var(--teal); }
-#status { font-size: .94rem; margin: 1.1rem 0 0; white-space: pre-line; }
-#status[data-error=true] { color: #924124; }
+#status, #csv-status { font-size: .94rem; margin: 1.1rem 0 0; white-space: pre-line; }
+#status[data-error=true], #csv-status[data-error=true] { color: #924124; }
+.archive-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#csv-help { font-size: .9rem; margin: .8rem 0 0; }
+#csv-status:empty { margin: 0; }
 .archive-head, .archive-foot, #pages { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
 .archive-head p { margin: .2rem 0 0; }
 #empty { text-align: center; border: 1px solid var(--line); border-top: 4px solid #d6e9e5; border-radius: 8px; padding: 3.5rem 1rem; margin-top: 1.5rem; }

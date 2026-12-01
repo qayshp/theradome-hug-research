@@ -20,6 +20,8 @@ Use Python 3.10 or newer with Tk and install Matplotlib once with `python -m pip
 
 In **Settings**, choose the folder that already contains `treatments.csv` to continue an existing archive. The CSV, chart, and raw captures stay in that folder.
 
+To bring this history into a browser, choose **Local archive → Import CSV** in History Web and open the same `treatments.csv`. For a different computer, copy the CSV there first. [Import an existing treatment CSV](history-web.md#import-an-existing-treatment-csv)
+
 1. Connect the charged helmet with a USB data cable, keep it off your head, and choose **Import treatments**. If prompted, hold the master switch until the helmet speaks its revision, then release it. The window reports when the import is complete.
 2. Choose **Open chart** to view the updated chart in your usual image viewer. This also works with the helmet disconnected.
 3. Choose **Sync clock…** only when you want to set the helmet’s clock. The window shows the laptop’s local time and asks you to confirm. The tool reads the helmet clock back after setting it.

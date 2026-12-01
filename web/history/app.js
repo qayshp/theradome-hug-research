@@ -1,16 +1,18 @@
 import { chooseHelmetPort, importTreatments } from "./serial.js";
-import { loadHistory, readLatestCapture, saveImport, serializeHistory } from "./archive.js";
+import { loadHistory, readLatestCapture, saveCsvHistory, saveImport, serializeHistory } from "./archive.js";
+import { parseHistoryCsv } from "./csv.js";
 
 const byId = id => document.getElementById(id);
 const pageSize = 10;
 let history = [];
 let page = 0;
 let connection;
+let readingFile = false;
 let archiveReady = false;
 
-function report(message, error = false) {
-  byId("status").textContent = message;
-  byId("status").dataset.error = String(error);
+function report(message, error = false, element = byId("status")) {
+  element.textContent = message;
+  element.dataset.error = String(error);
 }
 
 function render() {
@@ -39,14 +41,53 @@ function render() {
 }
 
 function updateControls() {
-  byId("connect").disabled = !archiveReady || !navigator.serial || Boolean(connection);
+  const busy = Boolean(connection) || readingFile;
+  byId("import-csv").disabled = !archiveReady || busy;
+  byId("connect").disabled = !archiveReady || !navigator.serial || busy;
   byId("login").disabled = byId("connect").disabled;
   byId("cancel").hidden = !connection;
 }
 
+function showImportResult(saved, message, status) {
+  history = saved.rows;
+  page = 0;
+  render();
+  if (saved.gaps.length) {
+    const ranges = saved.gaps.map(([first, last]) => first === last ? String(first) : first + "–" + last);
+    message += "\nMissing treatment numbers: " + ranges.join(", ") + ".";
+  }
+  report(message, false, status);
+}
+
+async function importCsv(event) {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  input.value = "";
+  if (!file || !archiveReady || readingFile || connection) return;
+  const status = byId("csv-status");
+  readingFile = true;
+  updateControls();
+  report("Reading CSV…", false, status);
+  try {
+    // Even a quoted six-column export with every possible session fits in 8 MiB.
+    if (file.size > 8 * 1024 * 1024) throw new Error("This file is larger than a full LH40 history CSV.");
+    const rows = parseHistoryCsv(await file.text());
+    const saved = await saveCsvHistory(rows);
+    const duplicates = rows.length - saved.addedCount;
+    showImportResult(saved, "CSV import complete. " + saved.addedCount + " new, " +
+      duplicates + " already saved, " + saved.rows.length + " archived.", status);
+  } catch (error) {
+    report("CSV import failed. " + (error.message || "Could not read or save the file."), true, status);
+  } finally {
+    readingFile = false;
+    updateControls();
+  }
+}
+
 async function connect() {
-  if (connection || !archiveReady) return;
+  if (connection || readingFile || !archiveReady) return;
   connection = new AbortController();
+  byId("csv-status").textContent = "";
   let login = byId("login").value;
   byId("login").value = "";
   updateControls();
@@ -60,16 +101,8 @@ async function connect() {
     login = "";
     byId("cancel").hidden = true;
     const saved = await saveImport(rawLog, completedCount);
-    history = saved.rows;
-    page = 0;
-    render();
     byId("raw").hidden = false;
-    let message = "Import complete. " + saved.addedCount + " new, " + history.length + " archived.";
-    if (saved.gaps.length) {
-      const ranges = saved.gaps.map(([first, last]) => first === last ? String(first) : first + "–" + last);
-      message += "\nMissing treatment numbers: " + ranges.join(", ") + ".";
-    }
-    report(message);
+    showImportResult(saved, "Import complete. " + saved.addedCount + " new, " + saved.rows.length + " archived.");
   } catch (error) {
     if (error.name === "NotFoundError" || error.name === "AbortError" || connection.signal.aborted) {
       report("Import cancelled.");
@@ -93,6 +126,8 @@ function download(filename, content, type) {
 }
 
 byId("connect").addEventListener("click", connect);
+byId("import-csv").addEventListener("click", () => byId("csv-file").click());
+byId("csv-file").addEventListener("change", importCsv);
 byId("cancel").addEventListener("click", () => connection?.abort());
 byId("older").addEventListener("click", () => { page++; render(); });
 byId("newer").addEventListener("click", () => { page--; render(); });
