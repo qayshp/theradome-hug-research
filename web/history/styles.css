@@ -15,6 +15,9 @@ a, .text { color: var(--teal); text-underline-offset: .2em; }
 .intro { margin: 1.4rem 0 2rem; padding-bottom: 1.15rem; border-bottom: 4px solid var(--teal); }
 h1 { font-size: clamp(2.1rem, 4vw, 3.4rem); letter-spacing: -.055em; line-height: 1.1; margin: 0; }
 h2 { font-size: 1.45rem; letter-spacing: -.035em; margin: 0; }
+h3, h4 { margin: 0; }
+h3 { font-size: 1.15rem; letter-spacing: -.02em; }
+h4 { font-size: 1rem; }
 p { color: #425757; margin: .45rem 0 1.15rem; }
 .intro p { margin: .75rem 0 0; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1.4rem; align-items: start; }
@@ -47,8 +50,40 @@ td:nth-child(-n+2), th:nth-child(-n+2) { text-align: left; white-space: nowrap; 
 .archive-foot p { margin: 0; }
 .text { border: 0; padding: .3rem 0; background: transparent; text-decoration: underline; }
 #pages { margin-top: .75rem; font-size: .84rem; }
+.insights { margin-top: 2rem; }
+.insights-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1rem; }
+.insights-head p { margin: .3rem 0 0; }
+.insights-range label { margin: 0 0 .25rem; font-size: .82rem; }
+.insights-range select { font: inherit; color: inherit; background: white; padding: .4rem .65rem; border: 1px solid #778d88; border-radius: 6px; max-width: 100%; }
+.insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.insight-note { font-size: .85rem; margin: .4rem 0 0; }
+.bar-list { display: grid; gap: .65rem; padding: 0; margin: 1rem 0; list-style: none; font-variant-numeric: tabular-nums; }
+.bar-list li { display: grid; grid-template-columns: 7.5rem minmax(1rem, 1fr) 2.75rem; align-items: center; gap: .55rem; font-size: .85rem; }
+.bar-list.monthly { max-height: 22rem; overflow-y: auto; }
+.bar-list.monthly li { grid-template-columns: 5rem minmax(1rem, 1fr) 6.65rem; }
+.bar-track { display: block; height: .5rem; border-radius: 999px; background: #e7efed; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+#time-chart .bar-fill { background: #237797; }
+.bar-value { text-align: right; color: #405755; }
+.streak-title { margin-top: 1.25rem; }
+.streak-list { margin: .5rem 0 0; font-size: .9rem; }
+.streak-list div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.streak-list dd { margin: 0; color: #405755; }
+.voltage-panel { grid-column: 1 / -1; }
+#voltage-chart { display: block; width: 100%; height: clamp(15rem, 32vw, 22rem); margin-top: 1rem; cursor: crosshair; }
+.voltage-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; margin: .5rem 0 1rem; }
+.voltage-legend span:first-child { color: #146963; }
+.voltage-legend span:last-child { color: #924124; }
+.voltage-detail { display: grid; grid-template-columns: auto minmax(4rem, 16rem) 1fr; align-items: center; gap: .45rem 1rem; border-top: 1px solid var(--line); padding-top: .75rem; font-size: .88rem; }
+.voltage-detail label, .voltage-detail input { margin: 0; }
+.voltage-detail input { accent-color: var(--teal); }
+.voltage-detail output { color: #405755; font-variant-numeric: tabular-nums; }
+.battery-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.battery-summary p { margin: .35rem 0 0; font-size: .9rem; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout, .insight-grid, .battery-summary { grid-template-columns: 1fr; }
   .intro { margin-top: .6rem; margin-bottom: 1.2rem; }
+  .voltage-detail { grid-template-columns: auto 1fr; }
+  .voltage-detail output { grid-column: 1 / -1; }
 }

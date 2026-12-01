@@ -10,6 +10,18 @@ History Web keeps an LH40 treatment archive in your browser profile on this devi
 
 Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number. **Export CSV** downloads the full archive.
 
+## Read the charts
+
+After importing records, select **Charts** at the top of the page. The activity range includes the current calendar month and the preceding months. **Monthly consistency** shows the number of completed treatments and the number of distinct days with a completion. A zero means the archive has no saved treatments for that month. **Time of day** groups finishes into four-hour bands using the helmet’s clock.
+
+**Streaks** use the full archive. A day or Monday–Sunday week counts once if it has at least one saved completion. A current streak can continue from today or yesterday, or from this week or the previous week. Dates ahead of the computer’s current date are flagged and excluded from the activity charts and streaks. Gaps in the archive and changes to the helmet clock can affect these counts.
+
+**Battery voltage** plots the reading at the end of each treatment. Select a point or use **Inspect treatment** to see the reading and helmet time. A rise of at least 0.25 V between consecutive treatments is marked as a likely charge. A rise of 0.08–0.24 V is marked as a possible top-up. These cutoffs describe patterns in the original LH40 data. Missing treatment numbers and implausible single-cell readings break the plotted line and charge intervals. [Original battery analysis](treatment-analysis.md#battery-voltage-and-likely-charges)
+
+**Between likely charges** shows the median and observed range of complete intervals, along with how many contain possible top-ups. **Estimate at the last treatment** compares completed intervals with no marked top-ups at the same treatment count and within 0.12 V of the latest reading. At least three matches are needed before the app shows a range. The range describes how many more completed treatments preceded a likely recharge in those past runs. The log contains no direct measurements of charging events, current battery level, or idle drain.
+
+**Data freshness** shows the helmet time at the latest saved voltage reading and the computer time at the last successful USB import. The elapsed time tells you how old the import is. It cannot account for use or charging since the last recorded finish. Import timestamps are saved starting with this version.
+
 <a id="first-import"></a>
 
 ## First USB import
@@ -33,7 +45,7 @@ History Web uses Web Serial directly. Opening stock HUG to establish a session f
 
 ## Where your data is stored
 
-History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display and count, replacing the previous display. CSV imports affect the treatment rows. **Export CSV** downloads all archived rows. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
+History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display, count, and import time, replacing the previous capture. The charts are calculated from the local archive when the page loads and after imports. **Export CSV** downloads all archived treatment rows. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
 
 The archive belongs to the browser profile on this device and the site origin (`https://qayshp.github.io`). Pages on that same origin share the browser’s storage boundary. The archive persists across reloads in the same profile. Export a CSV backup before clearing site data or switching devices or profiles. Private browsing can discard the archive when the session ends. [How browsers store site data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
@@ -45,6 +57,6 @@ The app checks the diagnostics menu, reads the parameter display for the revisio
 
 ## Verification
 
-Run `node --test tests/web-history/*.test.mjs` with Node 24. The USB tests use synthetic replies to check the bytes sent during a fresh login and an existing session, unexpected replies and incomplete reads. CSV tests cover Windows line endings, quoted fields, reordered records, archives longer than 50 treatments, exact export after import, conflicting rows and restoring older gaps. [Simulator and archive tests](../tests/web-history) · [Pages workflow](../.github/workflows/history-web.yml)
+Run `node --test tests/web-history/*.test.mjs` with Node 24. The USB tests use synthetic replies to check the bytes sent during a fresh login and an existing session, unexpected replies and incomplete reads. CSV tests cover Windows line endings, quoted fields, reordered records, archives longer than 50 treatments, exact export after import, conflicting rows and restoring older gaps. The chart tests cover calendar boundaries, treatment days and streaks, voltage-rise thresholds, incomplete intervals, and when historical recharge estimates are available. [Simulator and archive tests](../tests/web-history) · [Pages workflow](../.github/workflows/history-web.yml)
 
 In an isolated Edge browser profile, a simulated fresh login through the import button added 12 treatments. The second import added zero. All 12 survived reload, both downloads matched the input data, and the page made zero network requests during import and export. Separately, a local replay of two saved LH40 treatment captures produced the same values in every field as the desktop parser. The physical MacBook-to-helmet import remains to be tested.
