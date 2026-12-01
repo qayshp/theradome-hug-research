@@ -1,0 +1,66 @@
+name: LH40 History Web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/history/**'
+      - 'tests/web-history/**'
+      - '.github/workflows/history-web.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/history/**'
+      - 'tests/web-history/**'
+      - '.github/workflows/history-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and package History Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Run History Web tests
+        run: node --test tests/web-history/*.test.mjs
+      - name: Collect public site files
+        run: |
+          mkdir public
+          for file in index.html styles.css app.js archive.js serial.js; do
+            test -f "web/history/$file" && test ! -L "web/history/$file" || exit 1
+            cp "web/history/$file" public/
+          done
+      - name: Upload site for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: public
+
+  deploy:
+    name: Publish History Web
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: history-web-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

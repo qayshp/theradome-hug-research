@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LH40 History · Treatment archive</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top"><span class="wordmark"><b>LH40</b> History</span>
+    <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md">Connection guide</a>
+  </header>
+  <main>
+    <h1>Treatment history</h1>
+    <div class="layout">
+      <section class="panel connect" aria-labelledby="import-title">
+        <h2 id="import-title">Import from USB</h2>
+        <p>Plug in your charged LH40 with a data cable. Keep it off your head and close other apps using the port.</p>
+        <label for="login">Helmet login</label>
+        <input type="password" id="login" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
+        <small id="login-help">Required for a fresh session. Used only for this connection.</small>
+        <button type="button" id="connect" disabled>Connect and import</button>
+        <button type="button" id="cancel" class="secondary" hidden>Cancel import</button>
+        <p role="status" aria-live="polite" id="status">Checking browser support…</p>
+        <noscript>Enable JavaScript to use the local archive and connect to the helmet.</noscript>
+      </section>
+      <section class="panel archive" aria-labelledby="archive-title">
+        <div class="archive-head">
+          <div><h2 id="archive-title">Local archive</h2>
+            <p id="summary">Loading saved treatments…</p></div>
+          <button type="button" class="secondary" id="export" disabled>Export CSV</button>
+        </div>
+        <div id="empty" hidden><strong>No treatments saved yet</strong><p>Your first import can read up to 50 completed treatments.</p></div>
+        <div id="records" hidden>
+          <div class="scroll" tabindex="0" aria-label="Treatment records">
+            <table><thead><tr><th scope="col">Session</th><th scope="col">Finished · helmet time</th><th scope="col">Battery (V)</th><th scope="col">Temp (°C)</th><th scope="col">Current (mA)</th></tr></thead>
+              <tbody id="rows"></tbody></table>
+          </div>
+          <div id="pages" hidden><button type="button" class="secondary" id="newer">Newer</button><span id="page"></span><button type="button" class="secondary" id="older">Older</button></div>
+        </div>
+        <div class="archive-foot">
+          <p>Use one helmet per browser profile. Export a backup before clearing site data.</p>
+          <button type="button" class="text" id="raw" hidden>Save latest raw log</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

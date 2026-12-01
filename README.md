@@ -8,6 +8,8 @@ For either tool, start with [USB setup and FTDI driver downloads](docs/usb-setup
 
 ## LH40 History app
 
+For a read-only USB import in a desktop browser, open the **History Web prototype**. A fresh connection requires the helmet login. Records stay in your browser and can be exported as CSV. [Open History Web](https://qayshp.github.io/theradome-hug-research/) · [First import on a MacBook](docs/history-web.md)
+
 Import completed treatments over USB, save the raw replies locally, and update a CSV and chart. **Sync clock** asks for separate confirmation. LH40 History works with the helmet’s existing firmware. The Windows download includes Python.
 
 - [Download LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) for x64 or ARM64.
