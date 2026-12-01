@@ -21,8 +21,8 @@
         <h2 id="import-title">Import from USB</h2>
         <p>Plug in your charged LH40 with a data cable. Keep it off your head and close other apps using the port.</p>
         <label for="login">Helmet login</label>
-        <input type="password" id="login" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
-        <small id="login-help">Required for a fresh session. Used only for this connection.</small>
+        <input type="password" id="login" name="helmet-login" autocomplete="current-password" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
+        <small id="login-help">Enter or autofill the four characters for a fresh session. The app adds the carriage return. <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md#where-the-login-comes-from">Where does the login come from?</a></small>
         <button type="button" id="connect" disabled>Connect and import</button>
         <button type="button" id="cancel" class="secondary" hidden>Cancel import</button>
         <p role="status" aria-live="polite" id="status">Checking browser support…</p>

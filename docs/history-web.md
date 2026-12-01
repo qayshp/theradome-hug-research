@@ -2,6 +2,14 @@
 
 History Web is a GitHub Pages prototype for the EVO LH40 reporting application revision 126 and bootloader revision 6. It reads the completed-treatment display over Web Serial. GitHub serves the page and its static assets. The helmet login, treatment records, and exports are processed on the computer running the browser. [Open History Web](https://qayshp.github.io/theradome-hug-research/)
 
+## Where the login comes from
+
+Theradome’s HUG software performs the device login internally. We found no owner password or password-setup step in the HUG workflow we examined. The desktop History app can invoke that routine from an official HUG download on your computer. The Mac download includes the vendor's Intel Java runtime and serial library. Physical USB verification of the desktop History app was on Windows. [Official Mac HUG ZIP](https://apps.theradome.com/downloads/HugApplication-V200.zip) · [Desktop History setup](laptop-history.md#run-from-source)
+
+For a fresh browser session you need the four-character device login from an authorized source. If you already have it, you can enter it or use a password manager to fill the field. Enter just the four characters. The browser app adds the carriage return when the helmet asks for the login. History Web stores treatment data locally and clears the login field when the import starts. A password manager you choose controls its own saved copy.
+
+Stock HUG expects Java and a native serial library to perform its login. The website uses Web Serial directly and has no HUG runtime. Opening stock HUG to establish a session for the website can start the board self-test if diagnostics are already open. For a read-only import using HUG’s own login, use the desktop History app. [HUG discovery behavior](java.md#stock-post-transfer-communication)
+
 ## First import
 
 1. On the MacBook, open the site in desktop Chrome or Edge. Plug the charged helmet in with a USB data cable, keep it off your head and pointed away from eyes, and close any app using its serial port. If macOS asks whether to allow the accessory, choose **Allow**. [USB setup for macOS, Windows, and Linux](usb-setup.md)
