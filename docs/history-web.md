@@ -10,6 +10,43 @@ History Web keeps an LH40 treatment archive in your browser profile on this devi
 
 Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number. **Export CSV** downloads the full archive.
 
+## Sync between browsers
+
+Local storage is the default. Once the archive page has loaded, CSV imports and charts work offline. You can use a different browser or computer by importing an exported CSV, or by connecting each browser to the same Google Drive archive. The Drive prototype is on the feature branch. [Drive sync issue](https://github.com/qayshp/theradome-hug-research/issues/6)
+
+1. On your first computer, open **Sync with Google Drive** and choose **Load Google sign-in**. The configured preview uses its built-in test client. If you run your own copy, enter the public **Google web client ID** registered for that copy first.
+2. Select **Choose Google account and sync** and choose the account for this helmet. Granting permission starts the merge immediately. The result shows how many treatments came from Drive, how many went to Drive, and the total now saved in this browser.
+3. On the other computer, use the same site and **Google account**. An empty browser downloads the archive. A browser with its own imports contributes its missing treatments. Return to treatment history to see the combined archive and charts.
+
+For example, if Windows has treatments 1 and 2 and the Mac has 2 and 3, connect Windows, then the Mac. The Mac now has all three. Choose **Sync again** on Windows to pick up treatment 3. Opening the ordinary archive or importing from USB never starts a cloud sync. When the Drive page closes or Google access expires, reconnect the next time you want to sync. Ending a session keeps both copies. To withdraw permission, use your Google account’s connections settings. [Google account connections](https://myaccount.google.com/connections)
+
+Use one helmet per archive and check the account you select. Treatment numbers can repeat across helmets or after a counter reset. Identical rows count once. If the same number has different dates or measurements, sync identifies that number and stops. Export the local CSVs and compare that row before continuing. Different helmets with no overlapping numbers cannot be distinguished from one helmet with gaps.
+
+### What Google Drive stores
+
+Each synced row contains the treatment number, helmet finish date and time, reported weekday, battery voltage, temperature, and laser current. Google stores these six fields in this app’s hidden data folder in the selected account. The browser keeps the raw USB log, USB import time, and helmet login out of the upload. **Export CSV** downloads a portable file you can inspect and keep. Google lets the owner remove the app’s stored data. [Google’s application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
+
+Each upload adds a file containing only the new rows. This lets two computers sync at once without replacing each other’s files. The app checks overlapping rows before uploading, lists the files again afterward, and commits downloaded rows in one local transaction. A connection lost after an upload can leave a valid file in Drive. Reconnecting rereads it and safely retries. A change arriving after the final check appears on the next sync. A conflict discovered during simultaneous uploads leaves the original rows available on each side. [Sync implementation](../web/history/drive-sync.js)
+
+### Configure Google Drive sync
+
+The prototype includes one public Google web client ID for the registered Tailscale preview and GitHub Pages origins. The Google project is in **Testing**, with access limited to invited Google accounts. The client ID identifies the app. Google checks the origin and the user’s authorization before issuing a token. The site ships only the public ID. [Google web client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) · [Google OAuth origin rules](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#origin-validation)
+
+For a local trial, check out `history-web/google-drive-sync` and serve its public site directory. Run this from the repository root on a Mac or Linux computer with Python 3.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web/history
+```
+
+Open [the local prototype](http://localhost:8000/). On Windows the same command works with `python` in place of `python3`. Each computer can use its own localhost server. The published site and localhost have separate local archives. Start with a synthetic CSV for testing or use a CSV export to bring your records across.
+
+1. In Google Cloud, create or select the prototype project, enable **Google Drive API**, and configure the Google Auth Platform audience. For an external app in **Testing**, add each tester’s Google account. [Google Drive API in Cloud Console](https://console.cloud.google.com/apis/library/drive.googleapis.com) · [Audience and test users](https://support.google.com/cloud/answer/15549945)
+2. In **Data Access**, select `https://www.googleapis.com/auth/drive.appdata`. This permission covers only the app’s own folder. In **Clients**, create an OAuth client of type **Web application**. Register the **Authorized JavaScript origins** `http://localhost` and `http://localhost:8000` for this trial. Give testers the public client ID ending in `.apps.googleusercontent.com`. The browser only needs this ID. [Google web client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+
+A public GitHub Pages release uses a separate production Google Cloud project and client. Register `https://qayshp.github.io` for that client. All Pages sites on that hostname share a browser origin, so use a dedicated hostname if you need to isolate this app from other sites. Production also requires a public homepage on a verified domain, privacy information and terms. Verify the actual origin and consent flow before publishing. [Google OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies) · [Brand and domain verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification)
+
+Google’s account chooser opens from a click. Google handles sign-in and returns a short-lived access token to the Drive page, which calls the Drive API directly. The page keeps the token in memory for the lifetime Google returns. Reloading or leaving the page ends the local session. Google may remember your account and prior consent. For an external app in Testing, Google also limits a test user’s consent to seven days for this scope. If the chooser does not open, allow pop-ups for the prototype. If Google reports an origin mismatch, compare the site’s scheme, hostname and port with the registered origins. [Browser access tokens](https://developers.google.com/identity/oauth2/web/guides/use-token-model) · [Testing limits](https://support.google.com/cloud/answer/15549945)
+
 ## Read the charts
 
 After importing records, select **Charts** at the top of the page. The activity range includes the current calendar month and the preceding months. **Monthly consistency** shows the number of completed treatments and the number of distinct days with a completion. A zero means the archive has no saved treatments for that month. **Time of day** groups finishes into four-hour bands using the helmet’s clock.
@@ -49,7 +86,7 @@ History Web reads a selected CSV locally and saves its treatment rows in the bro
 
 The archive belongs to the browser profile on this device and the site origin (`https://qayshp.github.io`). Pages on that same origin share the browser’s storage boundary. The archive persists across reloads in the same profile. Export a CSV backup before clearing site data or switching devices or profiles. Private browsing can discard the archive when the session ends. [How browsers store site data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
-GitHub Pages serves the static app files and logs visitor IP addresses for security. History Web has no analytics or upload code. It does not send your treatment records, CSV, raw USB log, or helmet login to GitHub or another server. The page’s Content Security Policy blocks script network connections and form submissions. [GitHub Pages data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) · [Page source](../web/history/index.html)
+GitHub Pages serves the static app files and logs visitor IP addresses for security. The archive page has no analytics, and its Content Security Policy blocks script network connections and form submissions. The separate Drive page loads Google’s sign-in library when you choose **Load Google sign-in**. Connecting uploads structured treatment records directly to your Google account. GitHub receives none of those records. [GitHub Pages data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) · [Archive page](../web/history/index.html) · [Drive page](../web/history/drive.html)
 
 ### What a USB import reads
 
@@ -60,3 +97,5 @@ The app checks the diagnostics menu, reads the parameter display for the revisio
 Run `node --test tests/web-history/*.test.mjs` with Node 24. The USB tests use synthetic replies to check the bytes sent during a fresh login and an existing session, unexpected replies and incomplete reads. CSV tests cover Windows line endings, quoted fields, reordered records, archives longer than 50 treatments, exact export after import, conflicting rows and restoring older gaps. The chart tests cover calendar boundaries, treatment days and streaks, voltage-rise thresholds, incomplete intervals, and when historical recharge estimates are available. [Simulator and archive tests](../tests/web-history) · [Pages workflow](../.github/workflows/history-web.yml)
 
 In an isolated Edge browser profile, a simulated fresh login through the import button added 12 treatments. The second import added zero. All 12 survived reload, both downloads matched the input data, and the page made zero network requests during import and export. Separately, a local replay of two saved LH40 treatment captures produced the same values in every field as the desktop parser. The physical MacBook-to-helmet import remains to be tested.
+
+The Drive tests use synthetic records to exercise simultaneous uploads, conflicting rows, paginated responses, interrupted transfers, expired access and reconnects. An optional browser test runs two isolated profiles against simulated Google endpoints. Windows Edge and Chrome each ended up with all three fixture treatments, their charts updated, and a repeat sync added zero duplicates. An offline CSV import succeeded, and denial of Google permission sent no Drive requests. To repeat it with Playwright and the two browsers installed, run `node tests/web-history/drive-browser.mjs`. A separate check loaded Google’s real sign-in library and opened the Google account popup. A sync with a registered client and a consenting test account is still pending. [Browser test](../tests/web-history/drive-browser.mjs) · [Merge tests](../tests/web-history/drive-sync.test.mjs) · [Authorization tests](../tests/web-history/drive-page.test.mjs)

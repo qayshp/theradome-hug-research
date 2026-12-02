@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="origin">
+  <title>Google Drive sync · LH40 History</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="drive-page.js"></script>
+</head>
+<body>
+  <header class="top"><span class="wordmark"><b>LH40</b> History</span>
+    <nav aria-label="Page navigation"><a href="index.html">Back to treatment history</a></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Google Drive sync</h1>
+      <p>Combine this browser’s treatments with the archive in your Google Drive.</p>
+    </div>
+    <noscript><p>Enable JavaScript to sync with Google Drive.</p></noscript>
+    <div class="layout">
+      <section class="panel" aria-labelledby="account-title">
+        <h2 id="account-title">Connect your archive</h2>
+        <p>Choosing a Google account immediately sends it the treatments saved in this browser and imports its saved treatments here. Choose the same account on every device. Use one helmet per archive.</p>
+        <p id="drive-testing" hidden>Drive sync is in testing. Use a Google account added by the maintainer.</p>
+        <div id="drive-setup">
+          <div id="drive-client-setup" hidden>
+            <label for="drive-client-id">Google web client ID</label>
+            <input id="drive-client-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="client-help">
+            <small id="client-help">Enter the public client ID configured for this website. This browser remembers it for your next visit.</small>
+            <details><summary>Where do I get the client ID?</summary>
+              <p>Use the public web client ID from the person running this site. If you run your own, enable the Drive API, create a Web application client, and add <code id="site-origin"></code> to its authorized JavaScript origins. <a href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid" rel="noreferrer">Google’s client setup guide</a></p>
+            </details>
+          </div>
+          <p><button type="button" id="load-sign-in">Load Google sign-in</button></p>
+        </div>
+        <div class="archive-actions">
+          <button type="button" id="drive-connect" hidden>Choose Google account and sync</button>
+          <button type="button" id="drive-sync" hidden>Sync again</button>
+          <button type="button" id="drive-end" class="secondary" hidden>End session</button>
+          <button type="button" id="drive-edit" class="text" hidden>Change client ID</button>
+        </div>
+        <p id="status" role="status">Google is contacted when you load sign-in.</p>
+      </section>
+      <section class="panel" aria-labelledby="sync-data">
+        <h2 id="sync-data">What syncs</h2>
+        <p>Drive stores treatment numbers, helmet dates, weekdays and times, battery voltage, temperature, and laser current in this app’s private folder. The latest USB log and helmet login stay on this device.</p>
+        <p>Both browsers keep their own local copies for offline use. Matching treatments count once. If two copies of a treatment disagree, the app reports the conflict.</p>
+        <p>Google access lasts for this page session or until the token expires. Ending the session keeps both archives. You can also <a href="https://myaccount.google.com/connections" rel="noreferrer">manage the app’s access in your Google Account</a>.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

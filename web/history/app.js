@@ -152,17 +152,25 @@ byId("raw").addEventListener("click", async () => {
   }
 });
 
-try {
-  history = await loadHistory();
-  latestCapture = await readLatestCapture();
-  byId("raw").hidden = !latestCapture;
-  archiveReady = true;
-  render();
-  renderInsights(history, latestCapture);
-  reportUsbReady();
-} catch {
-  byId("summary").textContent = "Archive unavailable.";
-  report("The page couldn’t open its browser site data. Try reloading or check whether your browser blocks site data.", true, byId("csv-status"));
-  report("USB import requires a working local archive.", true);
+async function refreshArchive() {
+  try {
+    [history, latestCapture] = await Promise.all([loadHistory(), readLatestCapture()]);
+    byId("raw").hidden = !latestCapture;
+    archiveReady = true;
+    render();
+    renderInsights(history, latestCapture);
+    reportUsbReady();
+  } catch {
+    archiveReady = false;
+    byId("summary").textContent = "Archive unavailable.";
+    report("The page couldn’t open its browser site data. Try reloading or check whether your browser blocks site data.", true, byId("csv-status"));
+    report("USB import requires a working local archive.", true);
+  }
+  updateControls();
 }
-updateControls();
+
+// Back from Drive can restore the old table from the browser's page cache.
+window.addEventListener("pageshow", event => {
+  if (event.persisted) refreshArchive();
+});
+await refreshArchive();
