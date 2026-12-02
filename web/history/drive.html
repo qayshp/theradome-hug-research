@@ -23,14 +23,17 @@
     <div class="layout">
       <section class="panel" aria-labelledby="account-title">
         <h2 id="account-title">Connect your archive</h2>
-        <p>Choosing a Google account immediately sends it the treatments saved in this browser and imports its saved treatments here. Choose the same account and app client ID on every device. Use one helmet per archive.</p>
+        <p>Choosing a Google account immediately sends it the treatments saved in this browser and imports its saved treatments here. Choose the same account on every device. Use one helmet per archive.</p>
+        <p id="drive-testing" hidden>Drive sync is in testing. Use a Google account added by the maintainer.</p>
         <div id="drive-setup">
-          <label for="drive-client-id">Google web client ID</label>
-          <input id="drive-client-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="client-help">
-          <small id="client-help">Enter the public client ID configured for this website. This browser remembers it for your next visit.</small>
-          <details><summary>Where do I get the client ID?</summary>
-            <p>Use the public web client ID from the person running this prototype. If you run your own, enable the Drive API, create a Web application client, and add <code id="site-origin"></code> to its authorized JavaScript origins. <a href="https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid" rel="noreferrer">Google’s client setup guide</a></p>
-          </details>
+          <div id="drive-client-setup" hidden>
+            <label for="drive-client-id">Google web client ID</label>
+            <input id="drive-client-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="client-help">
+            <small id="client-help">Enter the public client ID configured for this website. This browser remembers it for your next visit.</small>
+            <details><summary>Where do I get the client ID?</summary>
+              <p>Use the public web client ID from the person running this site. If you run your own, enable the Drive API, create a Web application client, and add <code id="site-origin"></code> to its authorized JavaScript origins. <a href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid" rel="noreferrer">Google’s client setup guide</a></p>
+            </details>
+          </div>
           <p><button type="button" id="load-sign-in">Load Google sign-in</button></p>
         </div>
         <div class="archive-actions">

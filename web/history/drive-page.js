@@ -4,6 +4,12 @@ import {createDriveStore, syncDriveHistory} from "./drive-sync.js";
 const appDataScope = "https://www.googleapis.com/auth/drive.appdata";
 const clientIdKey = "lh40-history.drive-web-client-id";
 const clientIdPattern = /^\d+(?:-[\w-]+)?\.apps\.googleusercontent\.com$/;
+// Browser OAuth client IDs are public. This client is limited to the test audience.
+const testingClientId = "85858003565-1ac9e4hma7fp47n7u36n7hg18v10gv5l.apps.googleusercontent.com";
+const testingOrigins = new Set([
+  "https://qhp-msft-2036.albacore-dinosaur.ts.net",
+  "https://qayshp.github.io",
+]);
 
 function loadGoogleIdentity(doc, win) {
   if (win.google?.accounts?.oauth2) return Promise.resolve(win.google.accounts.oauth2);
@@ -39,8 +45,13 @@ function syncArchive(token, signal) {
 export function installDrivePage(doc, win, {loadIdentity = loadGoogleIdentity, reconcile = syncArchive} = {}) {
   const byId = id => doc.getElementById(id);
   const input = byId("drive-client-id");
+  const hosted = testingOrigins.has(win.location.origin);
   byId("site-origin").textContent = win.location.origin;
-  try { input.value = win.localStorage.getItem(clientIdKey) || input.value; } catch { /* Site storage may be blocked. */ }
+  byId("drive-client-setup").hidden = hosted;
+  byId("drive-testing").hidden = !hosted;
+  if (!hosted) {
+    try { input.value = win.localStorage.getItem(clientIdKey) || input.value; } catch { /* Site storage may be blocked. */ }
+  }
   let state = "setup";
   let client, token, expiresAt, expirationTimer, activeSync;
   let generation = 0;
@@ -54,7 +65,7 @@ export function installDrivePage(doc, win, {loadIdentity = loadGoogleIdentity, r
     byId("load-sign-in").disabled = next === "loading";
     byId("drive-connect").hidden = !choosing;
     byId("drive-connect").disabled = next !== "ready";
-    byId("drive-edit").hidden = next !== "ready";
+    byId("drive-edit").hidden = hosted || next !== "ready";
     byId("drive-sync").hidden = setup || choosing;
     byId("drive-sync").disabled = next !== "connected";
     byId("drive-end").hidden = setup || choosing;
@@ -98,7 +109,7 @@ export function installDrivePage(doc, win, {loadIdentity = loadGoogleIdentity, r
 
   async function prepare() {
     if (state !== "setup") return;
-    const id = input.value.trim();
+    const id = hosted ? testingClientId : input.value.trim();
     if (!clientIdPattern.test(id)) {
       show("setup", "Enter the public Google web client ID ending in .apps.googleusercontent.com.", true);
       input.focus();
@@ -136,7 +147,9 @@ export function installDrivePage(doc, win, {loadIdentity = loadGoogleIdentity, r
           show("ready", message, true);
         },
       });
-      try { win.localStorage.setItem(clientIdKey, id); } catch { /* The session works without saving the ID. */ }
+      if (!hosted) {
+        try { win.localStorage.setItem(clientIdKey, id); } catch { /* The session works without saving the ID. */ }
+      }
       show("ready", "Choose the Google account you use for this helmet.");
     } catch (error) {
       if (current === generation) show("setup", error.message || "Could not prepare Google sign-in.", true);

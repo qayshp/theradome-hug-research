@@ -7,8 +7,9 @@ const scope = "https://www.googleapis.com/auth/drive.appdata";
 const result = {uploaded: 1, downloaded: 2, total: 3, pending: 0};
 const granted = {access_token: "test-session-token", expires_in: "3600", scope};
 
-function page(reconcile = async () => result, libraryFailure = false) {
+function page(reconcile = async () => result, libraryFailure = false, {origin = "http://localhost:8000", storedId} = {}) {
   const elements = new Map(), saved = new Map(), timers = new Map(), calls = [];
+  if (storedId) saved.set("lh40-history.drive-web-client-id", storedId);
   const events = new Map();
   let config, loaded = 0, chooser;
   function element(name) {
@@ -18,7 +19,7 @@ function page(reconcile = async () => result, libraryFailure = false) {
     return elements.get(name);
   }
   const win = {
-    location: {origin: "http://localhost:8000"},
+    location: {origin},
     localStorage: {getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value)},
     addEventListener: (name, fn) => events.set(name, fn),
     setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
@@ -53,11 +54,38 @@ function page(reconcile = async () => result, libraryFailure = false) {
 
 test("opening the page and entering a malformed client ID make no Google requests", async () => {
   const ui = page();
+  assert.equal(ui.element("drive-client-setup").hidden, false);
   assert.equal(ui.loaded, 0);
   await ui.click("load-sign-in");
   assert.match(ui.status(), /public Google web client ID/);
   assert.equal(ui.loaded, 0);
   assert.equal(ui.saved.size, 0);
+});
+
+test("the two hosted origins use the built-in test client after a click and ignore saved IDs", async () => {
+  const origins = ["https://qhp-msft-2036.albacore-dinosaur.ts.net", "https://qayshp.github.io"];
+  const loadedIds = [];
+  for (const origin of origins) {
+    const ui = page(undefined, false, {origin, storedId: id});
+    assert.equal(ui.element("drive-client-setup").hidden, true);
+    assert.equal(ui.element("drive-testing").hidden, false);
+    assert.equal(ui.loaded, 0);
+    await ui.click("load-sign-in");
+    assert.equal(ui.loaded, 1);
+    assert.equal(ui.config.scope, scope);
+    assert.equal(ui.element("drive-edit").hidden, true);
+    assert.equal(ui.chooser, undefined);
+    assert.deepEqual([...ui.saved.values()], [id]);
+    loadedIds.push(ui.config.client_id);
+  }
+  assert.match(loadedIds[0], /^85858003565-.+\.apps\.googleusercontent\.com$/);
+  assert.equal(loadedIds[0], loadedIds[1]);
+
+  const selfHosted = page(undefined, false, {origin: "https://qayshp.github.io:8443", storedId: id});
+  assert.equal(selfHosted.element("drive-client-setup").hidden, false);
+  assert.equal(selfHosted.element("drive-testing").hidden, true);
+  await selfHosted.click("load-sign-in");
+  assert.equal(selfHosted.config.client_id, id);
 });
 
 test("user-driven account choice, least privilege, automatic first sync, and manual resync", async () => {
