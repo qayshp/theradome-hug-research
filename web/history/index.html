@@ -21,7 +21,7 @@
   <main>
     <div class="intro">
       <h1>Treatment history</h1>
-      <p>Import a CSV or read your EVO LH40 over USB. Your treatments stay in this browser profile on this device.</p>
+      <p>Import a CSV or read your EVO LH40 over USB. Your archive is saved in this browser profile.</p>
     </div>
     <noscript><p>Enable JavaScript to use the archive.</p></noscript>
     <div class="layout">
@@ -46,6 +46,7 @@
         </div>
         <div class="archive-foot">
           <p>Use one helmet per browser profile.</p>
+          <a href="drive.html">Sync with Google Drive</a>
           <button type="button" class="text" id="raw" hidden>Download latest raw USB log</button>
         </div>
       </section>
@@ -138,8 +139,9 @@
     </section>
     <section class="privacy" id="privacy" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Where your data is stored</h2>
-      <p>History Web stores treatment records, the latest raw USB log, and the time of that USB import in this browser’s site data (IndexedDB). It creates charts in the browser and never uploads your records, CSV, USB log, or helmet login. The login goes directly to the helmet over USB when needed.</p>
-      <p>To move your records to another browser profile or device, use <strong>Export CSV</strong> and import the file there. Export a backup before clearing site data. Private browsing can discard records when the session ends.</p>
+      <p>Treatments, the latest raw USB log, and the time of that USB import are saved in this browser’s site data (IndexedDB). CSV and USB imports and charts run locally. The helmet login goes directly to the helmet over USB.</p>
+      <p>To use the archive on another device, export and import a CSV, or choose <strong>Sync with Google Drive</strong>. Connecting to Drive copies treatment numbers, finish dates and times, weekdays, and measurements between this browser and your Google account. The raw USB log and USB import time stay on this device.</p>
+      <p>Export a CSV backup before clearing site data. Private browsing can discard records when the session ends.</p>
       <p>GitHub Pages serves the app files and logs visitor IP addresses for security. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a></p>
     </section>
   </main>
