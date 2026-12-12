@@ -9,7 +9,9 @@ You can save and chart treatment history with the helmet’s existing firmware. 
 | Archive raw USB replies or set the clock | [LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) | The desktop app and [Theradome’s HUG installation](docs/laptop-history.md#windows-download). |
 | Evaluate the volume fix | [Compatibility and installation guide](docs/custom-firmware.md) | A matching helmet, the verified HEX, a bundle preparer and HUG. Read the recovery limits first. |
 
-For any USB connection, start with [USB setup and FTDI driver downloads](docs/usb-setup.md). For upcoming work, see the [project review and roadmap](docs/roadmap.md).
+For any USB connection, start with [USB setup and FTDI driver downloads](docs/usb-setup.md).
+
+**Continuing development?** Start with the [task checklist and verification commands](docs/backlog.md). The [project review and roadmap](docs/roadmap.md) records the evidence and reasoning behind each work area. The [firmware symbol catalogue](model/symbols/README.md) includes offline lookup by name and address.
 
 <a name="save-treatment-history-and-check-the-clock"></a>
 
