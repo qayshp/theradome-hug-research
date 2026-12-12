@@ -8,9 +8,13 @@ History Web keeps an LH40 treatment archive in your browser profile on this devi
 2. Open History Web in the browser profile where you want to keep the records. Under **Local archive**, select **Import CSV** and choose the file. This also works with a previous **Export CSV** from History Web. The file is read locally. You can do this with the helmet disconnected and the login field empty. [Open History Web](https://qayshp.github.io/theradome-hug-research/)
 3. Check the counts for **new**, **already saved**, and **archived**. Importing the same file again adds zero records. An older backup can fill gaps even after a newer USB import. A malformed file or a treatment number with conflicting data stops the whole import before any rows are saved.
 
-Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number. **Export CSV** downloads the full archive.
+Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number.
+
+**Back up your archive.** If you imported in another tab, reload this page first. Check the record count and newest treatment, then choose **Export CSV**. The download includes all rows loaded in this tab, even when a chart shows a shorter range. An older tab can omit newer imports. Keep a copy outside the browser before clearing site data or changing browsers.
 
 ## Read the charts
+
+**Activity range** changes the monthly and time-of-day charts. The battery range changes the plotted points and the inspection slider. Streaks, charging intervals and the estimate use the full saved history regardless of those controls.
 
 After importing records, select **Charts** at the top of the page. The activity range includes the current calendar month and the preceding months. **Monthly consistency** shows the number of completed treatments and the number of distinct days with a completion. A zero means the archive has no saved treatments for that month. **Time of day** groups finishes into four-hour bands using the helmet’s clock.
 

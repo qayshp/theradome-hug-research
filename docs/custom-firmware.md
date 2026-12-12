@@ -38,7 +38,9 @@ Find the folder containing the installed **`HugUpgrade.exe`** and its adjacent *
 
 1. Sign in to GitHub, open a successful **Firmware Update Tools** run on `main` or a manual run, and download the **hug-bundle-preparer-windows-x64** or **hug-bundle-preparer-windows-arm64** artifact under **Artifacts**. Choose the build that matches your Windows system type. [Workflow runs](https://github.com/qayshp/theradome-hug-research/actions/workflows/update-tools.yml) · [Download help](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 2. Extract the Actions download. In File Explorer, choose **Extract All** on the portable ZIP inside it, then open **HUG Bundle Preparer.exe**. The app includes Python and has a link to Theradome’s separate HUG installer.
-3. Select the installed **HugUpgrade.exe**, the downloaded HEX, and the path to a new `.jar` file such as `HugLocal.jar`. Prepare the bundle and verify the displayed input HEX digest before launching it in HUG. [Checksum verification](#download-and-verify-the-hex)
+3. Select the installed **HugUpgrade.exe**, the downloaded HEX, and the path to a new `.jar` file such as `HugLocal.jar`. Prepare the bundle. Match the filename in the success message to the file you intend to open and check the **Input HEX SHA-256** against the [tested digest](#download-and-verify-the-hex).
+
+**If you change any field, prepare again with a fresh output name.** The last success message and digest can remain visible after you edit the paths. A structurally valid custom HEX can also pass preparation. Only a matching HEX digest identifies the tested release. Stop if preparation failed or you cannot match the output to the selected input.
 
 ### Command-line preparer
 
@@ -48,12 +50,22 @@ Install Python 3 for Windows and extract **Source code (zip)** from the firmware
 $hugDir = 'C:\path\to\installed\HUG'
 Set-Location -LiteralPath 'C:\path\to\extracted\repository'
 $bundle = Join-Path $buildDir 'HugLocal.jar'
+if (Test-Path -LiteralPath $bundle) { throw 'Choose a new JAR filename before preparing.' }
 python tools/prepare_hug_update.py (Join-Path $hugDir 'HugUpgrade.exe') $hex $bundle
+if ($LASTEXITCODE -ne 0) { throw 'Preparation failed. Stop here.' }
 ```
+
+Continue only after a fresh **Prepared** message for the intended file and a matching input HEX digest. Never substitute a JAR left over from a previous attempt.
 
 Run the **Firmware Update Tools** workflow manually in GitHub Actions to verify bundle preparation. It checks the SHA-256 of Theradome’s installer and the published `lh40-volume-v1.0.0` HEX against pinned values before preparing a temporary JAR on the runner. [Update Tools workflow](../.github/workflows/update-tools.yml)
 
 ## Flash from the prepared HUG bundle
+
+**Read before launching.** The transfer tested on one helmet used HUG’s Windows programming worker through a checked runner. The prepared JAR was checked offline. The GUI sequence below comes from the [archived Java code](java.md) and has yet to be exercised end to end on a helmet. [Physical transfer results](volume-settings.md#live-count-readout-update)
+
+- **Download failed** can still lead to programming. A failed HTTP fetch can return the same status as a successful one. Keep USB connected while transfer status is uncertain. [Fetch handling](../java/com/screens/FirmwareUpdateFetch.java#L105-L160)
+- **Completed** can appear without a loader success reply. Check the console for the evidence in step 3. If it is missing, see the [recovery limits](verification.md#backup-and-recovery) before doing anything else.
+- **Close** on the completion screen can start a board self-test that may activate the lasers and change saved setup values. Keep the helmet off your head, pointed away from eyes, throughout the process. [What Close sends](board-test-recovery.md#what-stock-hug-does)
 
 Close other programs using the serial port. Use HUG’s bundled Java runtime to launch the prepared JAR from PowerShell. If you prepared the bundle in the portable app, set `$hugDir` to the installed HUG folder and `$bundle` to the JAR you saved. Leave the window open for the loader's response.
 
@@ -66,18 +78,18 @@ $bundle = 'C:\path\to\HugLocal.jar'
 & (Join-Path $hugDir 'jre\bin\java.exe') -jar $bundle
 ```
 
-The live transfer used HUG's Windows programming worker from a checked runner. The prepared JAR and its resource were verified offline. The following GUI flow comes from the archived code, and a connected-device transfer through that GUI remains untested. [HUG analysis](java.md) · [Physical transfer results](volume-settings.md#live-count-readout-update)
-
 1. **Connect in HUG.** Follow the [cable and button sequence](board-test-recovery.md#recognize-and-enter-board-test). When HUG says **Theradome connected**, click **Next** again to read the device version and open the upgrade menu. [Version read](../java/com/screens/Connected.java#L46-L63)
 2. **Confirm the upgrade.** Open **Helmet Upgrade**. Check that you are using the prepared JAR for the intended unit before choosing **Yes**. The GUI needs the vendor's online version response and can offer **Yes** even when it says the firmware is up to date. The writer uses the HEX inside the prepared JAR. The patch keeps the spoken revision at **126.6**. [Version prompt](../java/com/screens/FirmwareUpdateMenu.java#L196-L262) · [Image selection](../java/com/screens/FirmwareUpdateProgram.java#L116-L128)
 3. **Wait for the loader result.** Leave USB connected during programming. The verified result was `resp rcvdSuccess` followed by `completed write 3` in the console. The GUI completion screen also opens for status `5`, an end-of-transfer fallback based on progress. Check the console for the loader's actual reply. A missing success reply leaves the result uncertain. See the [failed-transfer limits](verification.md#backup-and-recovery) in that case. [Worker fallback](../java/SerialCommunication/Communication.java#L873-L881) · [Completion screen conditions](../java/com/screens/FirmwareUpdateProgram.java#L78-L89)
-4. **Finish startup after confirmed success.** In HUG, click **Close** on the completion screen and let its follow-up finish. Then use the [post-flash checks](board-test-recovery.md#recover-after-a-successful-transfer) to distinguish normal operation, calibration, and Board Test. Once the helmet is operating normally, a short press while plugged in can check the treatment-count volume. [Stock completion workflow](board-test-recovery.md#what-stock-hug-does)
+4. **Finish startup after confirmed success.** Follow the [post-flash checks](board-test-recovery.md#recover-after-a-successful-transfer) for the GUI or worker path you used. Once the helmet is operating normally, a short press while plugged in can check the treatment-count volume.
 
 The stock image remains available for an application-level reinstall if the helmet can still enter HUG's normal update flow. There is no verified flash readback, stock rollback, or interrupted-update recovery procedure for the tested helmet. The archived application also omits the bootloader, device-specific EEPROM, and voice data. [Backup and recovery](verification.md#backup-and-recovery)
 
 ## Rebuild a reference image
 
 For a source build, use Python 3 and gputils in Linux or WSL. The reference tests used `gpasm` 1.4.0. From the repository root, run the stock check first.
+
+Run all firmware checks with Python assertions enabled. Avoid `-O` and `-OO` and unset `PYTHONOPTIMIZE`. A printed case count can survive skipped checks. [Verification caveat](volume-settings.md#offline-build-and-test)
 
 ```sh
 sh model/rebuild.sh

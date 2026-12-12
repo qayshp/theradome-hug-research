@@ -16,6 +16,8 @@ In a disposable copy, changing the hexadecimal digit formatter's literal at orig
 
 ## Provenance and regeneration
 
+**Preserve the hand-written annotations.** Always pass `--output` with a fresh scratch path to `generate`. Its default output is the tracked `model/rebuild.asm`, and regeneration replaces the comments added during analysis. The normal `sh model/rebuild.sh` build reads the annotated file directly. [Generator](tools/rebuild.py#L174-L185) · [Proposed readable firmware view](../docs/roadmap.md#readable-firmware-proposal)
+
 `python3 model/tools/rebuild.py generate --output /tmp/regenerated.asm` uses `gpdasm --strict` and the original HEX to recreate the assembly source in a temporary file. Rebuilding an edited assembly file uses the assembler directly. Supply `--gpdasm PATH` to select a specific disassembler.
 
 The reference build used gpasm and gpdasm from gputils 1.4.0 on Ubuntu arm64. Build verification covers the HUG application address range. The bootloader, configuration words, and device-specific EEPROM contents occupy separate ranges outside this HEX. [gputils project](https://gputils.sourceforge.io/)

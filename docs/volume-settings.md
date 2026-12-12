@@ -44,6 +44,8 @@ The preference uses **data EEPROM byte `0xC0`**, the low byte of word slot `0x60
 
 ## Offline build and test
 
+**Use normal Python with assertions enabled.** Unset `PYTHONOPTIMIZE` and avoid `-O` or `-OO`. Check with `python3 -c 'print(__debug__)'` using the same interpreter and options as the verifier. It must print `True`. With optimization enabled, the verifier can report passing cases even for a changed byte outside the allowed hooks. The `-B` option below only suppresses bytecode cache files. [Verifier](../model/check_volume_settings.py#L525-L554) · [Python assertion behavior](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)
+
 From the repository root with Python 3 and gputils installed, run these commands in Linux or WSL. The build here used gpasm 1.4.0.
 
 ```sh
