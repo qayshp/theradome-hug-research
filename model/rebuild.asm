@@ -10697,7 +10697,7 @@ loc_77F8: ; Compute the two-channel charge indicator from battery voltage and fa
         movwf   0xf7, 0x1                   ; 786C
         movlw   0x3f                        ; 786E
         movwf   0xf8, 0x1                   ; 7870
-loc_7872: ; Charging-timeout handler checks charging state before issuing an alert.
+loc_7872: ; Combine the battery level term with the charging fade phase.
         movff   0x2f6, 0x0a3                ; 7872
         movff   0x2f7, 0x0a4                ; 7876
         movff   0x2f8, 0x0a5                ; 787A

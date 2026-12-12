@@ -38,6 +38,11 @@ jobs:
       - name: Verify the stock rebuild
         run: sh model/rebuild.sh
 
+      - name: Check the symbol catalogue against both assembled images
+        run: |
+          python3 -B -m model.tools.symbols check
+          python3 -B -m unittest discover -s tests -p 'test_firmware_symbols.py'
+
       - name: Check states, inputs, and voice
         run: |
           python3 -B model/check_states.py

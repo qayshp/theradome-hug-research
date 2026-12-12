@@ -1,5 +1,7 @@
 # Theradome HUG firmware behavior model
 
+For names, memory locations and source references, use the [symbol catalogue](symbols/README.md) or open its [portable JSON index](symbols/index.json). The [development checklist](../docs/backlog.md) tracks outstanding research.
+
 This directory contains an editable assembly reconstruction of the 50,816-byte application shipped with HUG and host-side models of its controls. The archived firmware identifies itself as LH80. Matching an observation on an LH40 increases confidence in the particular behavior. Establishing that the two units use identical firmware would take a device-specific comparison.
 
 The [address index](firmware-index.md) maps the whole image and links to the [control-flow](firmware-control-map.md) and [I/O and storage](firmware-io-map.md) traces. The [custom firmware guide](../docs/custom-firmware.md) covers assembling, checking and preparing a local HUG image.
