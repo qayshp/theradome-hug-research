@@ -6615,7 +6615,7 @@ loc_5502:
         btfsc   0xd8, 0x2, 0x0              ; 5510
         xorwf   0x66, 0x0, 0x1              ; 5512
         bz      loc_551C                    ; 5514
-loc_5516: ; Dispatch for foreground mode handlers.
+loc_5516: ; Load 0x18 and jump to the shared path at 0x5F8C.
         movlw   0x18                        ; 5516
         goto    loc_5F8C                    ; 5518
 loc_551C:
@@ -7778,7 +7778,7 @@ loc_5FCC:
         movlw   0x02                        ; 5FCC
         call    loc_D358, 0x0               ; 5FCE
         bra     loc_5FC4                    ; 5FD2
-loc_5FD4:
+loc_5FD4: ; Dispatch periodic foreground handlers by current state at RAM 0x2B5.
         movlb   0x2                         ; 5FD4
         movf    0xb5, 0x0, 0x1              ; 5FD6
         xorlw   0x04                        ; 5FD8
@@ -10283,7 +10283,7 @@ loc_74DC: ; Shared button completion and volume feedback path.
         xorlw   0x11                        ; 74E6
         bnz     loc_7502                    ; 74E8
         bra     loc_7520                    ; 74EA
-loc_74EC: ; Translate the selected volume index into a sample right-shift count.
+loc_74EC: ; Stock Loud branch. Clear the live shift count before feedback.
         movlb   0x2                         ; 74EC
         clrf    0xb9, 0x1                   ; 74EE
         bra     loc_7512                    ; 74F0
@@ -10299,7 +10299,7 @@ loc_74FC:
         movlb   0x2                         ; 74FC
         movwf   0xb9, 0x1                   ; 74FE
         bra     loc_7512                    ; 7500
-loc_7502:
+loc_7502: ; Stock volume selector. Dispatch index 0..3 to shifts 0, 1, 3, 14.
         movf    0x44, 0x0, 0x0              ; 7502
         bz      loc_74EC                    ; 7504
         xorlw   0x01                        ; 7506

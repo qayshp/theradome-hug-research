@@ -512,6 +512,8 @@ def check_feedback_gate(candidate, baseline):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Volume checks require Python assertions. Remove -O, -OO and PYTHONOPTIMIZE.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument("--compare-to", type=Path, help="verified HEX built from commit a99c969")
