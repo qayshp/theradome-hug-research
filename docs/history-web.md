@@ -14,17 +14,26 @@ Use files from the same helmet in each archive. The CSV has no device identifier
 
 Local storage is the default. Once the archive page has loaded, CSV imports and charts work offline. You can use a different browser or computer by importing an exported CSV, or by connecting each browser to the same Google Drive archive. The Drive prototype is on the feature branch. [Drive sync issue](https://github.com/qayshp/theradome-hug-research/issues/6)
 
+**Before connecting**, finish any imports, reload the archive and export a CSV on each device. Check that you have the intended helmet and Google account. Choosing an account starts a two-way merge immediately, including uploads from this browser. There is no preview or undo. Opening a different profile isolates local records, but selecting the same Google account and app connects to the same Drive archive.
+
 1. On your first computer, open **Sync with Google Drive** and choose **Load Google sign-in**. The configured preview uses its built-in test client. If you run your own copy, enter the public **Google web client ID** registered for that copy first.
 2. Select **Choose Google account and sync** and choose the account for this helmet. Granting permission starts the merge immediately. The result shows how many treatments came from Drive, how many went to Drive, and the total now saved in this browser.
 3. On the other computer, use the same site and **Google account**. An empty browser downloads the archive. A browser with its own imports contributes its missing treatments. Return to treatment history to see the combined archive and charts.
 
 For example, if Windows has treatments 1 and 2 and the Mac has 2 and 3, connect Windows, then the Mac. The Mac now has all three. Choose **Sync again** on Windows to pick up treatment 3. Opening the ordinary archive or importing from USB never starts a cloud sync. When the Drive page closes or Google access expires, reconnect the next time you want to sync. Ending a session keeps both copies. To withdraw permission, use your Google account’s connections settings. [Google account connections](https://myaccount.google.com/connections)
 
-Use one helmet per archive and check the account you select. Treatment numbers can repeat across helmets or after a counter reset. Identical rows count once. If the same number has different dates or measurements, sync identifies that number and stops. Export the local CSVs and compare that row before continuing. Different helmets with no overlapping numbers cannot be distinguished from one helmet with gaps.
+### If a treatment conflicts
+
+Use one helmet per archive. Identical rows count once. A number reused by another helmet or after a reset can refer to different dates or measurements. Non-overlapping numbers from different helmets can merge silently.
+
+- If sync reports a conflict, stop and preserve the exports from both devices. Compare the reported treatment number in each file. Leave browser data intact. The local archive and charts remain usable.
+- If two browsers uploaded different versions of the same treatment at once, both files can already be in Drive. Retrying from a fresh browser also fails in this case. The files are hidden, and this prototype has no way to select the right version or repair the remote archive. Keep the backups and use local history until the conflict can be resolved. [Concurrent upload test](../tests/web-history/drive-sync.test.mjs#L100-L112)
 
 ### What Google Drive stores
 
-Each synced row contains the treatment number, helmet finish date and time, reported weekday, battery voltage, temperature, and laser current. Google stores these six fields in this app’s hidden data folder in the selected account. The browser keeps the raw USB log, USB import time, and helmet login out of the upload. **Export CSV** downloads a portable file you can inspect and keep. Google lets the owner remove the app’s stored data. [Google’s application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
+The prototype uses the Google Drive API with the `drive.appdata` permission. It creates private CSV files in the app’s hidden data folder in the selected account. You won’t see a Google Doc or a spreadsheet in My Drive.
+
+Each synced row contains the treatment number, helmet finish date and time, reported weekday, battery voltage, temperature, and laser current. The browser keeps the raw USB log, USB import time, and helmet login out of the upload. **Export CSV** downloads a portable file you can inspect and keep. Google lets the owner remove the app’s stored data. [Google’s application data folder](https://developers.google.com/workspace/drive/api/guides/appdata)
 
 Each upload adds a file containing only the new rows. This lets two computers sync at once without replacing each other’s files. The app checks overlapping rows before uploading, lists the files again afterward, and commits downloaded rows in one local transaction. A connection lost after an upload can leave a valid file in Drive. Reconnecting rereads it and safely retries. A change arriving after the final check appears on the next sync. A conflict discovered during simultaneous uploads leaves the original rows available on each side. [Sync implementation](../web/history/drive-sync.js)
 
@@ -46,6 +55,16 @@ Open [the local prototype](http://localhost:8000/). On Windows the same command 
 A public GitHub Pages release uses a separate production Google Cloud project and client. Register `https://qayshp.github.io` for that client. All Pages sites on that hostname share a browser origin, so use a dedicated hostname if you need to isolate this app from other sites. Production also requires a public homepage on a verified domain, privacy information and terms. Verify the actual origin and consent flow before publishing. [Google OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies) · [Brand and domain verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification)
 
 Google’s account chooser opens from a click. Google handles sign-in and returns a short-lived access token to the Drive page, which calls the Drive API directly. The page keeps the token in memory for the lifetime Google returns. Reloading or leaving the page ends the local session. Google may remember your account and prior consent. For an external app in Testing, Google also limits a test user’s consent to seven days for this scope. If the chooser does not open, allow pop-ups for the prototype. If Google reports an origin mismatch, compare the site’s scheme, hostname and port with the registered origins. [Browser access tokens](https://developers.google.com/identity/oauth2/web/guides/use-token-model) · [Testing limits](https://support.google.com/cloud/answer/15549945)
+
+### Check a real sync before merging
+
+Use the same registered preview on both devices with fresh browser profiles and a test account approved for this app. From an empty local profile, connect first to check for existing Drive records. If any appear, stop before adding synthetic records. Reserve a separate empty test archive for this exercise.
+
+1. Import synthetic treatments 1 and 2 on Windows and 2 and 3 on the MacBook. Use exactly the same row 2 in both CSVs.
+2. Sync Windows, then the MacBook, then Windows again. Reload each archive, check the chart and compare both exports with the three expected rows across all six fields.
+3. Sync again and check for zero additions. End access and reload to confirm the local records remain. Test cancellation in another clean profile. Keep test notes to counts and outcomes, excluding tokens, account details and treatment records.
+
+This live check is pending. The automated two-browser test uses simulated Google services.
 
 ## Read the charts
 
