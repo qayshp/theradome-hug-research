@@ -8,7 +8,7 @@ For either tool, start with [USB setup and FTDI driver downloads](docs/usb-setup
 
 ## LH40 History app
 
-In **History Web**, import your desktop `treatments.csv` or read completed treatments over USB. A fresh USB connection requires the helmet login. The app saves records in your browser profile on your device and has no upload or cloud sync. [Open History Web](https://qayshp.github.io/theradome-hug-research/) · [Import a CSV](docs/history-web.md#import-an-existing-treatment-csv) · [Import over USB](docs/history-web.md#first-usb-import) · [Data storage](docs/history-web.md#where-your-data-is-stored)
+In **History Web**, import your desktop `treatments.csv` or read completed treatments over USB. A fresh USB connection requires the helmet login. Records and charts live in your browser profile. The feature-branch prototype also supports optional Google Drive sync between browsers. [Open the published app](https://qayshp.github.io/theradome-hug-research/) · [Import a CSV](docs/history-web.md#import-an-existing-treatment-csv) · [Import over USB](docs/history-web.md#first-usb-import) · [Try the Drive prototype](docs/history-web.md#sync-between-browsers)
 
 **Charts** show treatment time of day, monthly totals, daily and weekly streaks, battery voltage, and likely charging intervals. [Read the charts](docs/history-web.md#read-the-charts)
 
