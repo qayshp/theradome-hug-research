@@ -4,7 +4,9 @@ Use the [installation guide](custom-firmware.md) to choose a HEX and prepare HUG
 
 ## Recover after a successful transfer
 
-1. **Confirm `Success` before changing the USB connection.** If using the HUG GUI, click **Close** on its completion screen and let its follow-up finish. For a timeout, rejected record, or missing `Success` reply, use the [failed-transfer guidance](verification.md#backup-and-recovery). [HUG completion workflow](#what-stock-hug-does)
+**Keep the helmet off your head and pointed away from eyes.** The GUI’s **Close** button can initiate a board self-test, which may activate the lasers and change saved setup values. The observed recovery used the programming worker directly. The GUI follow-up is inferred from the [archived code](#what-stock-hug-does).
+
+1. **Confirm `Success` before changing the USB connection.** The completion screen alone is inconclusive. For a timeout, rejected record, or missing `Success` reply, use the [failed-transfer guidance](verification.md#backup-and-recovery). After confirmed success, GUI users can choose **Close** and let the follow-up finish. A worker-only transfer has no GUI follow-up to close.
 2. **Check what state the helmet is in.** If the helmet has returned to normal operation, skip to step 5. If it says **“Ready for calibration,”** go to step 4. If it says **“Calibration started,”** leave power connected and wait for completion. Steady green was seen both in Board Test and after calibration, so use the speech or serial reply to resolve an ambiguous light. [Live observations](volume-settings.md#live-count-readout-update)
 3. **Leave Board Test if startup is waiting there.** Confirm the `BOARD TEST` banner and read the `D` display. On the startup path that fits this run, field **25** records the setup test and field **29** records calibration. [Startup flags](../model/rebuild.asm#L6573-L6620) · [Recorded parameters](volume-settings.md#calibration-snapshots-across-updates)
 

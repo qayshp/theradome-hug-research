@@ -1,0 +1,2188 @@
+[
+  {
+    "space": "program",
+    "address": "0x1900",
+    "name": "application_reset_vector",
+    "description": "Forward reset to the startup trampoline.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8",
+      "model/firmware-control-map.md#L9"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1908",
+    "name": "high_priority_vector",
+    "description": "Forward high-priority interrupts to the dispatcher at 0x8418.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12",
+      "model/firmware-control-map.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1918",
+    "name": "low_priority_vector",
+    "description": "Save STATUS, WREG and BSR on low-priority interrupt entry.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20-L22",
+      "model/firmware-control-map.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1934",
+    "name": "latch_charge_change",
+    "description": "Read PORTB, mask its change interrupt and post an event for the foreground.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L35-L41",
+      "model/firmware-control-map.md#L27"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1952",
+    "name": "timer1_tick",
+    "description": "Decrement the active treatment and companion countdowns when nonzero.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L55-L80",
+      "model/firmware-control-map.md#L28"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x198E",
+    "name": "latch_alarm",
+    "description": "Clear the clock interrupt and post a pending alarm.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L96-L101",
+      "model/firmware-control-map.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x19AC",
+    "name": "timer5_tick",
+    "description": "Select the short or long timer reload and update two software countdowns.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L115-L166",
+      "model/firmware-control-map.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1A24",
+    "name": "check_transmit_interrupt",
+    "description": "Check transmit interrupt status and enable bits before the shared return.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L197-L209",
+      "model/firmware-control-map.md#L23"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1A36",
+    "name": "return_low_priority",
+    "description": "Restore BSR, WREG and STATUS before leaving the low-priority handler.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L211-L214",
+      "model/firmware-control-map.md#L23"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1A44",
+    "name": "reset_trampoline",
+    "description": "Continue to the RAM initialization routine.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L216",
+      "model/firmware-control-map.md#L9"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1A48",
+    "name": "voice_step_table",
+    "description": "Decoder table of 49 step sizes for compressed audio.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L217-L265",
+      "model/firmware-io-map.md#L15"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x1AAA",
+    "name": "voice_index_delta_table",
+    "description": "Decoder table of 16 adjustments to the step index.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L266-L281",
+      "model/firmware-io-map.md#L15"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x243A",
+    "name": "enter_board_test",
+    "description": "Request the steady two-channel indicator on entry to Board Test.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L1491-L1500",
+      "model/firmware-control-map.md#L61"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x2456",
+    "name": "send_board_test_banner",
+    "description": "Build and send the diagnostic banner.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L1502-L1548",
+      "model/firmware-io-map.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x24F8",
+    "name": "store_setup_flags",
+    "description": "Clear saved setup flags in EEPROM slots 0x1F and 0x1E.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L1568-L1583"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x2FEA",
+    "name": "show_parameters",
+    "description": "Begin the diagnostic display of selected EEPROM words.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2640-L2653",
+      "model/firmware-io-map.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3008",
+    "name": "select_parameter_caption",
+    "description": "Select the text for the current parameter.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2655-L2696",
+      "model/eeprom.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3086",
+    "name": "show_first_parameter_group",
+    "description": "Read and display the first group of stored parameters.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2717-L2757",
+      "model/eeprom.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x30EE",
+    "name": "show_remaining_parameters",
+    "description": "Process the later calibration and status parameter groups.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2759-L2858",
+      "model/eeprom.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x320E",
+    "name": "show_device_identifier",
+    "description": "Print the identifier caption and begin reading its EEPROM fields.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2877-L2886",
+      "model/eeprom.md#L14"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3280",
+    "name": "show_product_revision",
+    "description": "Print the revision caption and read EEPROM word 0x1F4.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L2927-L2933",
+      "model/eeprom.md#L16"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x336A",
+    "name": "show_calibration_temperature",
+    "description": "Read the two stored calibration temperature components.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3018-L3038",
+      "model/eeprom.md#L13"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3404",
+    "name": "show_factory_date",
+    "description": "Display the factory installation date from saved words.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3070-L3088",
+      "model/eeprom.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3440",
+    "name": "show_upgrade_date",
+    "description": "Display the upgrade installation date from saved words.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3095-L3113",
+      "model/eeprom.md#L12"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x34F0",
+    "name": "report_voice_directory",
+    "description": "Read and print the voice directory before the waveform diagnostic.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3169-L3266",
+      "model/firmware-io-map.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x35E0",
+    "name": "select_diagnostic_waveform",
+    "description": "Select the voice page for clip 0x32 on variant 2 or clip 0 otherwise.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3267-L3280",
+      "docs/voice-clips.md#L22"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x360A",
+    "name": "report_voice_waveform",
+    "description": "Decode and shift both nibbles of each byte for serial waveform output.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3288-L3350",
+      "model/firmware-io-map.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3782",
+    "name": "show_history",
+    "description": "Begin the completed-treatment history display.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3442-L3448",
+      "model/firmware-io-map.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x383A",
+    "name": "print_history_heading",
+    "description": "Transmit the completed-treatment log heading.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3513",
+      "model/eeprom.md#L18"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x39E6",
+    "name": "fetch_history_row",
+    "description": "Read a treatment record for display.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3695",
+      "model/eeprom.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x39EA",
+    "name": "format_history_timestamp",
+    "description": "Convert a record's packed date and time for display.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3696-L3837",
+      "model/eeprom.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3B60",
+    "name": "format_history_measurements",
+    "description": "Print stored measurement pairs with two fractional digits.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3843-L3927",
+      "model/eeprom.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3C76",
+    "name": "handle_clock_setting",
+    "description": "Parse calendar fields and call the RTCC write routine.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L3950-L4020"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3D4E",
+    "name": "show_calendar_time",
+    "description": "Read and format the calendar and time for diagnostics.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4039-L4109",
+      "model/firmware-io-map.md#L39"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3DFE",
+    "name": "enable_runtime_alarm",
+    "description": "Set the runtime enable flag and load the saved alarm settings.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4111-L4132",
+      "docs/usb-clock-details.md#L73"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3E36",
+    "name": "disable_runtime_alarm",
+    "description": "Clear the runtime alarm flag and send a status message.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4134-L4151",
+      "docs/usb-clock-details.md#L73"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x3E62",
+    "name": "configure_alarm_intervals",
+    "description": "Start the two-stage reminder and charging schedule dialog.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L4153-L4177",
+      "docs/usb-clock-details.md#L73"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x425E",
+    "name": "check_update_power",
+    "description": "Check the battery reading during the application-side update request.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4583-L4605"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x42BE",
+    "name": "accept_update_handoff",
+    "description": "Acknowledge the accepted handoff and reset the controller.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4625-L4637",
+      "model/firmware-io-map.md#L33"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x44A4",
+    "name": "check_button_diagnostic",
+    "description": "Prompt for a button press and wait for the short-press event.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L4827-L4846",
+      "model/inputs.md#L7"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x4C6E",
+    "name": "classify_charge_diagnostic",
+    "description": "Read the two charging inputs and determine the displayed status.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L5599-L5660",
+      "model/inputs.md#L26"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x4F40",
+    "name": "record_board_test_pass",
+    "description": "Save the Board Test pass marker and call the date writer.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L5937-L5946"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5054",
+    "name": "dispatch_board_test",
+    "description": "Route a diagnostic command to its corresponding handler.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6064-L6102",
+      "model/firmware-io-map.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5122",
+    "name": "wait_board_test",
+    "description": "Arm the switch and serial events and wait for activity or a power change.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6167-L6185"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5146",
+    "name": "dispatch_board_test_gesture",
+    "description": "Resolve the completed switch gesture into a diagnostic action.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6185-L6202"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5220",
+    "name": "initialize_indicator_request",
+    "description": "Set initial values for the two light channels.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6287-L6298",
+      "model/indicator.md#L3"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x530E",
+    "name": "initialize_application",
+    "description": "Configure peripherals and events, then store the application revision.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6408-L6436",
+      "model/firmware-control-map.md#L13"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x535C",
+    "name": "check_initial_settings",
+    "description": "Check EEPROM settings and select the runtime variant.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6437-L6525",
+      "model/firmware-control-map.md#L14"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x53E2",
+    "name": "detect_voice_layout",
+    "description": "Inspect the voice directory and set the runtime audio variant.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6492-L6516",
+      "docs/voice-clips.md#L22"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5428",
+    "name": "load_startup_settings",
+    "description": "Load saved settings and select the initial operating state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6527-L6572",
+      "model/firmware-control-map.md#L15"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x54B2",
+    "name": "check_startup_flags",
+    "description": "Inspect stored markers to choose an operating or setup path.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6574-L6617",
+      "model/firmware-control-map.md#L16"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5516",
+    "name": "request_calibration_check",
+    "description": "Request state 0x18 through the shared next-state path.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6619-L6620",
+      "model/firmware-control-map.md#L59"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5550",
+    "name": "request_charge_evaluation",
+    "description": "Set the pending charge-change flag and rejoin foreground event handling.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6648-L6650",
+      "model/firmware-control-map.md#L61"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x56A0",
+    "name": "check_calibration_marker",
+    "description": "Check the saved calibration completion word.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6792-L6800",
+      "model/firmware-control-map.md#L59"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x585E",
+    "name": "wait_calibration_power",
+    "description": "Check the charger inputs before advancing from calibration-ready.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L6990-L7021",
+      "model/firmware-io-map.md#L83"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x58A2",
+    "name": "check_charge_for_calibration",
+    "description": "Wait for the charged input combination before taking calibration samples.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7023-L7043",
+      "model/firmware-io-map.md#L83"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x58B0",
+    "name": "sample_calibration_battery",
+    "description": "Request the battery conversion under its calibration reference.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7028-L7038",
+      "model/firmware-io-map.md#L87"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5974",
+    "name": "sample_calibration_core",
+    "description": "Request the internal supply conversion and check its returned status.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7109-L7117",
+      "model/firmware-io-map.md#L88"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5A06",
+    "name": "check_calibration_temperature",
+    "description": "Check the temperature reading and record the calibration reference.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L7163-L7229",
+      "model/firmware-io-map.md#L89"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5B20",
+    "name": "check_calibration_proximity",
+    "description": "Check the proximity-related reading during calibration.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L7255-L7308",
+      "model/firmware-io-map.md#L90"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5BB8",
+    "name": "check_calibration_feedback",
+    "description": "Check the electrical feedback readings during calibration.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L7311-L7405",
+      "model/firmware-io-map.md#L91"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5CB8",
+    "name": "finish_calibration",
+    "description": "Announce completion, store its marker and reload calibration words.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7407-L7431",
+      "model/firmware-io-map.md#L93"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5D12",
+    "name": "process_status_wait",
+    "description": "Record a status event and request its clips once per latch interval.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7448-L7477",
+      "model/firmware-control-map.md#L58"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5D52",
+    "name": "process_idle",
+    "description": "Set the clock and timer modes for the idle path.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7479-L7483",
+      "model/firmware-control-map.md#L53"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5D60",
+    "name": "process_ready",
+    "description": "Check readiness before requesting active treatment.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7485-L7511",
+      "model/firmware-control-map.md#L52"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5D84",
+    "name": "announce_treatment_start",
+    "description": "Request the numbered start message and optional variant clip.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7501-L7511",
+      "model/firmware-control-map.md#L52"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5D9E",
+    "name": "start_treatment_countdown",
+    "description": "Initialize the active countdown to 600 ticks.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7513-L7522",
+      "model/volume.md#L46"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5DB2",
+    "name": "announce_ready_prompts",
+    "description": "Choose the initial two clips and the follow-up clip during the ready state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7524-L7550",
+      "model/firmware-control-map.md#L52"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5DF0",
+    "name": "process_treatment",
+    "description": "Check expiry and treatment status and handle automatic time reports.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7556-L7615",
+      "model/firmware-control-map.md#L54"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5E26",
+    "name": "check_automatic_time_report",
+    "description": "Call the time reporter in scheduled mode.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7580",
+      "model/volume.md#L44"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5E6C",
+    "name": "process_pause",
+    "description": "Check for resume, expiry or continued waiting while paused.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7617-L7650",
+      "model/firmware-control-map.md#L54"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5EBA",
+    "name": "process_failed_check",
+    "description": "Wait for the secondary countdown after a failed check.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7652-L7668",
+      "model/firmware-control-map.md#L55"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5EDE",
+    "name": "complete_treatment",
+    "description": "Write a completed treatment and increment its counter before the announcement.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7670-L7704",
+      "model/firmware-io-map.md#L60"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5F28",
+    "name": "announce_treatment_completion",
+    "description": "Request the numbered completion phrase and propose idle.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7701-L7704",
+      "model/firmware-control-map.md#L57"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5F32",
+    "name": "stop_treatment",
+    "description": "Follow the stop path without calling the history writer.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7706-L7720",
+      "model/firmware-control-map.md#L55"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5F5A",
+    "name": "process_standby",
+    "description": "Wait for the port condition used by the standby path.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L7722-L7742",
+      "model/firmware-control-map.md#L56"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5F8C",
+    "name": "route_state_request",
+    "description": "Select RAM bank 2 and branch to the shared state request store.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7744-L7745"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5FBA",
+    "name": "store_next_state",
+    "description": "Write the requested state to RAM 0x2B4 and continue with foreground events.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7767-L7768",
+      "model/firmware-control-map.md#L40"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5FBE",
+    "name": "process_alarm_timeout",
+    "description": "Return to charge evaluation after the alert countdown expires.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7770-L7780",
+      "model/firmware-control-map.md#L60"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x5FD4",
+    "name": "dispatch_periodic_state",
+    "description": "Select a periodic handler from the current operating state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7782-L7854",
+      "model/firmware-control-map.md#L40"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6056",
+    "name": "process_pending_events",
+    "description": "Service button activity before handling the charge-input change.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7856-L7867",
+      "model/firmware-control-map.md#L41"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6062",
+    "name": "service_pending_charge",
+    "description": "Run charge handling if pending and copy its proposed state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7862-L7867",
+      "model/firmware-control-map.md#L41"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6070",
+    "name": "process_alarm_event",
+    "description": "Test the pending alarm and select an alert path by current state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7869-L7941",
+      "model/firmware-control-map.md#L41"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6076",
+    "name": "select_charging_alert",
+    "description": "Test for charging state 0x02 and select its alarm response.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L7872-L7905",
+      "model/firmware-io-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x610C",
+    "name": "compare_operating_states",
+    "description": "Compare the requested and current state bytes.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7943-L7947",
+      "model/firmware-control-map.md#L42"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6116",
+    "name": "commit_operating_state",
+    "description": "Copy the requested state into the current state and request its indicator.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L7949-L7952",
+      "model/firmware-control-map.md#L42"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x61D8",
+    "name": "enter_calibration_ready",
+    "description": "Initialize the calibration-ready state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8027-L8035",
+      "model/firmware-control-map.md#L59"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x621A",
+    "name": "enter_idle",
+    "description": "Clear latches and configure wake behavior for idle.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8052-L8074",
+      "model/firmware-control-map.md#L53"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x625C",
+    "name": "enter_ready",
+    "description": "Arm the switch and the secondary countdown while waiting for treatment.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8076-L8099",
+      "model/firmware-control-map.md#L52"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x629C",
+    "name": "enter_treatment",
+    "description": "Set up the active treatment state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8101-L8112",
+      "model/firmware-control-map.md#L54"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x62BC",
+    "name": "enter_pause",
+    "description": "Set up the pause and resume wait state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8114-L8124",
+      "model/firmware-control-map.md#L54"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x62DA",
+    "name": "enter_failed_check",
+    "description": "Clear effective attenuation on entry to state 0x09 and check the prompt variant.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8126-L8145",
+      "model/volume.md#L30"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6318",
+    "name": "load_reminder_interval",
+    "description": "Copy the stored reminder interval for alarm calculations.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L8152-L8156",
+      "model/firmware-io-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x63C2",
+    "name": "enter_charging",
+    "description": "Set timer and alarm behavior for the charging fade.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8218-L8229",
+      "model/firmware-control-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x63E4",
+    "name": "enter_charged",
+    "description": "Set timer and alarm behavior for the charge-complete state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8231-L8243",
+      "model/firmware-control-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x640A",
+    "name": "enter_standby",
+    "description": "Configure standby and perform the associated announcements.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8245-L8289",
+      "model/firmware-control-map.md#L56"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6488",
+    "name": "dispatch_state_entry",
+    "description": "Select the entry handler for the new operating state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8294-L8372",
+      "model/firmware-control-map.md#L42"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x6504",
+    "name": "refresh_and_wait",
+    "description": "Refresh the indicator and check pending events before the next pass or sleep.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8374-L8421",
+      "model/firmware-control-map.md#L43"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x655C",
+    "name": "load_shared_constant",
+    "description": "Prepare a three-byte constant for several control paths.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8423-L8429"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x65AC",
+    "name": "compare_marker_high",
+    "description": "Compare the high byte to 0xA5 and return 0xA5 for the caller's low-byte check.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L8457-L8460"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7082",
+    "name": "handle_button_event",
+    "description": "Read the operating state and qualify the pending master-switch event.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L9715-L9732",
+      "model/firmware-control-map.md#L65"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x70A4",
+    "name": "save_and_clear_button_attenuation",
+    "description": "Save the current sample shift and temporarily select full playback level.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L9734-L9737",
+      "model/volume.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x72AC",
+    "name": "advance_volume_index",
+    "description": "Increment the selected volume index and wrap it through four values.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L9987-L9992",
+      "model/volume.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7320",
+    "name": "handle_idle_button",
+    "description": "Process idle button events including the hold that clears selection.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10041-L10053",
+      "model/volume.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7360",
+    "name": "handle_active_button",
+    "description": "Request the remaining time, change volume or follow the active stop path.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10077-L10089",
+      "model/volume.md#L44"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x737C",
+    "name": "handle_paused_button",
+    "description": "Handle the corresponding button events during pause.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10091-L10103",
+      "model/volume.md#L44"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7426",
+    "name": "request_completed_count",
+    "description": "Request the spoken completed-treatment count on a short press.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10173-L10175",
+      "model/firmware-control-map.md#L65"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x742E",
+    "name": "request_revision_and_listen",
+    "description": "Speak the revision, then open a timed receive window.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10177-L10199",
+      "model/firmware-io-map.md#L28"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7466",
+    "name": "handle_default_button",
+    "description": "Route the ordinary press, hold and volume events on the default branch.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10201-L10210",
+      "model/volume.md#L40"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7478",
+    "name": "dispatch_button_by_state",
+    "description": "Select the button path according to the saved operating state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10212-L10276",
+      "model/volume.md#L40"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74DC",
+    "name": "finish_button_event",
+    "description": "Decide whether the gesture and current state allow volume feedback.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10278-L10285",
+      "model/volume.md#L40"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74EC",
+    "name": "select_loud",
+    "description": "Set the sample shift to zero and continue to the feedback clip.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10287-L10289",
+      "model/volume.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74F2",
+    "name": "select_medium",
+    "description": "Load a one-bit sample shift for Medium.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10291-L10292",
+      "model/volume.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74F6",
+    "name": "select_soft",
+    "description": "Load a three-bit sample shift for Soft.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10294-L10295",
+      "model/volume.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74FA",
+    "name": "select_silent",
+    "description": "Load a fourteen-bit sample shift for Silent.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10297",
+      "model/volume.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x74FC",
+    "name": "store_sample_shift",
+    "description": "Write the selected shift to RAM 0x2B9 before feedback.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10299-L10301",
+      "model/volume.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7502",
+    "name": "dispatch_volume_index",
+    "description": "Branch on the selected index to the four stock shift settings.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10303-L10310",
+      "model/volume.md#L21"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7512",
+    "name": "play_volume_feedback",
+    "description": "Request clip 0x31 after applying the selection.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10312-L10317",
+      "model/volume.md#L21"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7520",
+    "name": "restore_button_attenuation",
+    "description": "Restore the saved shift on the ordinary return except in state 0x11.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10319-L10324",
+      "model/volume.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7540",
+    "name": "request_indicator",
+    "description": "Set indicator pattern, channel selection and associated parameters.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10336-L10361",
+      "model/firmware-control-map.md#L67"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x75E8",
+    "name": "start_fade_phase",
+    "description": "Initialize the charging fade phase to 20.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L10405-L10411",
+      "model/indicator.md#L5"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7702",
+    "name": "advance_fade_phase",
+    "description": "Advance the phase of the charging fade.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10569-L10608",
+      "model/indicator.md#L5"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x77F8",
+    "name": "compute_charge_indicator",
+    "description": "Compute the level-dependent part of the charging indicator from the battery reading.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L10658-L10699",
+      "model/indicator.md#L3"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7872",
+    "name": "apply_charge_fade_phase",
+    "description": "Combine the level-dependent indicator value with the charging fade phase.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L10701-L10720",
+      "model/indicator.md#L3"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x78B8",
+    "name": "write_charge_indicator",
+    "description": "Write the red duty value and set the green duty value to 37.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L10722-L10727",
+      "model/indicator.md#L3"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x7D4C",
+    "name": "measure_temperature",
+    "description": "Convert the AN7 reading to the reported temperature estimate.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L11235-L11255",
+      "model/firmware-io-map.md#L75"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x80BA",
+    "name": "begin_status_speech",
+    "description": "Save the current shift and select full level for status speech.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L11542-L11553",
+      "model/volume.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x83EC",
+    "name": "check_status_speech_loop",
+    "description": "Check the status flag and loop counter before leaving status speech.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L11927-L11932"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x83F8",
+    "name": "restore_status_attenuation",
+    "description": "Restore the saved sample shift after status speech.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L11934-L11939",
+      "model/volume.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x8418",
+    "name": "dispatch_high_priority",
+    "description": "Begin high-priority interrupt processing with the Timer2 checks.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L11952-L11965",
+      "model/firmware-control-map.md#L23"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x843C",
+    "name": "latch_serial_timeout",
+    "description": "Stop Timer0 and post the receive timeout event.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L11979-L11984",
+      "model/firmware-control-map.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x846E",
+    "name": "latch_serial_receive",
+    "description": "Mask the receive interrupt and post the serial input event.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12014-L12019",
+      "model/firmware-control-map.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x847A",
+    "name": "check_button_press_edge",
+    "description": "Check the first switch-edge interrupt and arm the release window.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12021-L12052",
+      "model/firmware-control-map.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x84B2",
+    "name": "check_button_release_edge",
+    "description": "Check the release interrupt and advance the gesture recognizer.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12054-L12109",
+      "model/firmware-control-map.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x84D8",
+    "name": "post_double_press",
+    "description": "Post gesture code 5 after the second qualified release.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12081-L12088",
+      "model/inputs.md#L13"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x850C",
+    "name": "check_button_timer",
+    "description": "Resolve pending switch events when the timer expires.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12111-L12162",
+      "model/firmware-control-map.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x860A",
+    "name": "unresolved_interrupt_words",
+    "description": "Preserved words within the high-priority region with unresolved control flow.",
+    "confidence": "unknown",
+    "evidence": [
+      "model/rebuild.asm#L12260-L12338",
+      "model/firmware-index.md#L17"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x8768",
+    "name": "return_high_priority",
+    "description": "Return from the high-priority interrupt using the fast context restore.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L12397",
+      "model/firmware-control-map.md#L23"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x8CF4",
+    "name": "write_treatment_record",
+    "description": "Store the timestamp and measurements in the 50-record EEPROM ring.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L13015-L13113",
+      "model/firmware-io-map.md#L60"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x8D0E",
+    "name": "timestamp_treatment",
+    "description": "Call the clock reader while building the completion record.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L13023",
+      "model/firmware-io-map.md#L60"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x8F22",
+    "name": "measure_current_feedback",
+    "description": "Convert the single AN8 feedback channel and apply a signed correction.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L13219-L13249",
+      "model/firmware-io-map.md#L73"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x9302",
+    "name": "measure_battery",
+    "description": "Read the battery channel with the selected reference and apply its correction.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L13646-L13673",
+      "model/firmware-io-map.md#L71"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x94F2",
+    "name": "play_voice_clip",
+    "description": "Check the audio enable flag and prepare playback from serial memory.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L13825-L13852",
+      "model/firmware-io-map.md#L12"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x9596",
+    "name": "decode_voice_byte",
+    "description": "Decode both nibbles in order and apply the current sample shift.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L13902-L13943",
+      "model/firmware-io-map.md#L15"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x9672",
+    "name": "write_audio_pwm",
+    "description": "Pack the decoded sample into the audio PWM output fields.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L14011-L14042",
+      "model/firmware-io-map.md#L16"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x96C4",
+    "name": "shift_audio_sample",
+    "description": "Shift the two-byte sample right by one bit with a zero incoming carry.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L14052-L14055",
+      "model/firmware-io-map.md#L16"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x98A6",
+    "name": "initialize_hardware",
+    "description": "Configure clocks, port directions, timers and interrupt priorities.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L14255-L14485",
+      "model/firmware-control-map.md#L17"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0x9FD2",
+    "name": "select_indicator_profile",
+    "description": "Map the operating state to an indicator request.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L15094-L15141",
+      "model/firmware-control-map.md#L67"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xA32A",
+    "name": "measure_proximity",
+    "description": "Acquire the AN5 reading used by the proximity diagnostic.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L15525-L15549",
+      "model/firmware-io-map.md#L74"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xA4C0",
+    "name": "speak_unsigned_number",
+    "description": "Convert an unsigned number into packed decimal digits for speech.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L15675-L15758",
+      "docs/voice-clips.md#L26"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xA562",
+    "name": "select_number_clips",
+    "description": "Select the sequence of prerecorded clips from packed decimal digits.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L15760-L15871",
+      "docs/voice-clips.md#L26"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xA7D8",
+    "name": "check_reminder_enabled",
+    "description": "Check the shared alarm flag before processing the reminder interval.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L16079-L16094",
+      "docs/usb-clock-details.md#L73"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xADB6",
+    "name": "measure_core_voltage",
+    "description": "Convert internal ADC input 30 using the battery estimate and stored correction.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L16792-L16821",
+      "model/firmware-io-map.md#L72"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xAF22",
+    "name": "decode_voice_nibble",
+    "description": "Update the adaptive differential PCM state for a four-bit sample.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L16917-L16949",
+      "model/firmware-io-map.md#L15"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xB076",
+    "name": "configure_adc",
+    "description": "Select the ADC channel, reference and acquisition settings.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L17078-L17163",
+      "model/firmware-io-map.md#L67"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xB118",
+    "name": "average_adc_samples",
+    "description": "Poll and accumulate conversions for the twenty-sample average.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L17165-L17201",
+      "model/firmware-io-map.md#L67"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xB1AC",
+    "name": "store_installation_date",
+    "description": "Read the current date and save it across two selected EEPROM slots.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L17220-L17272",
+      "model/eeprom.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xB6DA",
+    "name": "read_clip_directory",
+    "description": "Read the clip starting page and compressed byte length.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L17819-L17862",
+      "model/firmware-io-map.md#L13"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC104",
+    "name": "begin_clip_read",
+    "description": "Convert the clip page into a byte address and start a sequential SPI read.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L18961-L18992",
+      "model/firmware-io-map.md#L14"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC370",
+    "name": "process_charge_change",
+    "description": "Sample the charging inputs and propose the next operating state.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19212-L19259",
+      "model/firmware-control-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC5B8",
+    "name": "set_countdown",
+    "description": "Route a countdown value to the selected software timer or all four.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19492-L19552",
+      "model/firmware-control-map.md#L34"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC648",
+    "name": "read_treatment_record",
+    "description": "Locate a history entry using its ring index and read the stored values.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19554-L19602",
+      "model/firmware-io-map.md#L61"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC6D4",
+    "name": "format_calendar_date",
+    "description": "Convert packed century, year, month and day into a date string.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19611-L19653",
+      "model/firmware-io-map.md#L39"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC7DA",
+    "name": "load_alarm_settings",
+    "description": "Read the stored reminder and charging timeout settings.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19732-L19776",
+      "model/firmware-io-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC8DE",
+    "name": "set_clock_mode",
+    "description": "Select clock and idle behavior according to the requested mode.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L19843-L19906",
+      "model/firmware-control-map.md#L43"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xC9E0",
+    "name": "configure_serial_window",
+    "description": "Configure the application UART for timed diagnostics.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L19976-L20020",
+      "model/firmware-io-map.md#L28"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCA2E",
+    "name": "await_serial_event",
+    "description": "Wait for serial input or timeout and shut down the UART on timeout.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20022-L20048",
+      "model/firmware-io-map.md#L28"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCA60",
+    "name": "report_remaining_time",
+    "description": "Compute the remaining minutes and check whether to announce them.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20050-L20097",
+      "model/firmware-io-map.md#L11"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCAC8",
+    "name": "speak_remaining_minutes",
+    "description": "Send the minute count to the number renderer and request clip 0x2D.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20099-L20106",
+      "model/volume.md#L46"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCC56",
+    "name": "speak_treatment_count",
+    "description": "Read the completed count and select the start or completion phrase.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20311-L20360"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCD42",
+    "name": "initialize_ram",
+    "description": "Clear working RAM and copy the two initializer blocks from program memory.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20417-L20469",
+      "model/firmware-control-map.md#L12"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCDB6",
+    "name": "transmit_string",
+    "description": "Send a null-terminated string from program memory or RAM.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20471-L20513",
+      "model/firmware-io-map.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCF02",
+    "name": "program_clock_alarm",
+    "description": "Set the shared hardware alarm when the runtime flag permits.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20645-L20695",
+      "model/firmware-io-map.md#L51"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xCF6A",
+    "name": "load_calibration_words",
+    "description": "Copy the five stored correction words into RAM.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20697-L20728",
+      "model/firmware-io-map.md#L59"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD038",
+    "name": "speak_revision",
+    "description": "Compose the spoken revision from clips and version numbers.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20780-L20814",
+      "model/firmware-io-map.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD08E",
+    "name": "begin_bootloader_revision_read",
+    "description": "Read the first revision byte immediately below the application image.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20816-L20822",
+      "model/firmware-io-map.md#L10"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD1B0",
+    "name": "configure_countdown_timer",
+    "description": "Select the hardware timer settings for the requested mode.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L20967-L21014",
+      "model/firmware-control-map.md#L34"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD206",
+    "name": "begin_diagnostic_handshake",
+    "description": "Process the handshake after the receive event.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21016-L21041",
+      "model/firmware-io-map.md#L29"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD2B2",
+    "name": "read_countdown",
+    "description": "Return the selected software countdown.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21077-L21114",
+      "model/volume.md#L46"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD358",
+    "name": "check_countdown_expired",
+    "description": "Report a zero selected countdown through the carry flag.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21152-L21200",
+      "model/firmware-control-map.md#L34"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD3A8",
+    "name": "set_calendar_time",
+    "description": "Save the century and write the RTCC calendar and time fields.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21202-L21233",
+      "model/firmware-io-map.md#L49"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD3F8",
+    "name": "read_data_word",
+    "description": "Read a little-endian EEPROM word at twice the slot index.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21235-L21272",
+      "model/firmware-io-map.md#L57"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD6CE",
+    "name": "write_data_word",
+    "description": "Write the two bytes of an EEPROM word in sequence.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21583-L21614",
+      "model/firmware-io-map.md#L57"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD80A",
+    "name": "start_eeprom_byte_write",
+    "description": "Start one byte write through the memory control registers.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21732-L21737",
+      "model/eeprom.md#L36"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD892",
+    "name": "increment_saved_counter",
+    "description": "Treat an erased word as zero before incrementing the counter.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21805-L21826",
+      "model/firmware-io-map.md#L58"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD9BE",
+    "name": "read_calendar_time",
+    "description": "Read the saved century and RTCC date and time into RAM.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21896-L21916",
+      "model/firmware-io-map.md#L39"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xD9F8",
+    "name": "set_button_recognizer",
+    "description": "Arm or disable the switch interrupt recognizer.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L21918-L21938",
+      "model/inputs.md#L22"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDC1E",
+    "name": "transmit_byte",
+    "description": "Wait for the UART transmit flag and send a byte.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22160-L22173",
+      "model/firmware-io-map.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDCC0",
+    "name": "clear_calibration_words",
+    "description": "Fill the five calibration slots with erased words before the checks.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22231-L22249",
+      "model/firmware-io-map.md#L83"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDDB4",
+    "name": "clear_treatment_counters",
+    "description": "Reset counter slots 0 and 0x0A while retaining the history ring.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22355-L22368",
+      "model/eeprom.md#L32"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDE6C",
+    "name": "set_receive_interrupt",
+    "description": "Configure serial receive interrupts and clear receive events.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22439-L22453"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDEB6",
+    "name": "close_serial_window",
+    "description": "Shut down serial activity and return to idle peripheral settings.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22479-L22489",
+      "model/firmware-io-map.md#L28"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDECE",
+    "name": "format_uppercase_hex",
+    "description": "Convert a nibble to its uppercase hexadecimal character.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22491-L22502"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDEE4",
+    "name": "clear_event_flags",
+    "description": "Clear event latches including the pending alarm flag.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22504-L22513",
+      "model/firmware-control-map.md#L13"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDEF8",
+    "name": "enable_calendar_clock",
+    "description": "Enable the on-chip real-time clock.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22515-L22523",
+      "model/firmware-io-map.md#L39"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDF0A",
+    "name": "set_table_pointer",
+    "description": "Load the three program table pointer bytes from RAM.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22525-L22530"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDF28",
+    "name": "start_serial_timer",
+    "description": "Reset and start Timer0 for the receive window.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22541-L22547",
+      "model/firmware-control-map.md#L31"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDF36",
+    "name": "read_spi_byte",
+    "description": "Initiate the SPI exchange, poll its status and read the incoming byte.",
+    "confidence": "inferred",
+    "evidence": [
+      "model/rebuild.asm#L22549-L22555",
+      "model/firmware-io-map.md#L14"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDF42",
+    "name": "startup_data_050",
+    "description": "Twelve initial bytes copied to RAM 0x050 through 0x05B.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22556-L22561",
+      "model/firmware-control-map.md#L12"
+    ]
+  },
+  {
+    "space": "program",
+    "address": "0xDF4E",
+    "name": "startup_data_2ed",
+    "description": "Twelve initial bytes copied to RAM 0x2ED through 0x2F8.",
+    "confidence": "observed",
+    "evidence": [
+      "model/rebuild.asm#L22562-L22567",
+      "model/firmware-control-map.md#L12"
+    ]
+  }
+]

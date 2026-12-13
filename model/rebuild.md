@@ -1,6 +1,6 @@
 # Rebuilding the HUG application image
 
-Install Python 3 and gputils with `gpasm` on the shell's path. Run `sh model/rebuild.sh` from the repository root in a Unix shell, including Linux or Windows Subsystem for Linux. It assembles `model/rebuild.asm` into a new temporary directory. The verifier checks every populated address against the original Intel HEX, then compares the assembled program bytes with the included flat binary.
+Install Python 3.10+ and gputils with `gpasm` on the shell's path. Run `sh model/rebuild.sh` from the repository root in a Unix shell, including Linux or Windows Subsystem for Linux. It assembles `model/rebuild.asm` into a new temporary directory. The verifier checks every populated address against the original Intel HEX, then compares the assembled program bytes with the included flat binary.
 
 ## What was recovered
 
@@ -16,6 +16,15 @@ In a disposable copy, changing the hexadecimal digit formatter's literal at orig
 
 ## Provenance and regeneration
 
-`python3 model/tools/rebuild.py generate --output /tmp/regenerated.asm` uses `gpdasm --strict` and the original HEX to recreate the assembly source in a temporary file. Rebuilding an edited assembly file uses the assembler directly. Supply `--gpdasm PATH` to select a specific disassembler.
+**Preserve the hand-written annotations.** The generator and binary extractor require an explicit, unused scratch path. They reject the annotated source as an output. A fresh disassembly omits the comments added during analysis. The normal `sh model/rebuild.sh` build reads the annotated file directly. [Generator](tools/rebuild.py#L174-L205) · [Proposed readable firmware view](../docs/roadmap.md#readable-firmware-proposal)
+
+To recreate a fresh disassembly from the original HEX using `gpdasm --strict`, run the following in a Unix shell from the repository root.
+
+```sh
+scratch=$(mktemp -d) || exit 1
+python3 model/tools/rebuild.py generate --output "$scratch/regenerated.asm"
+```
+
+Rebuilding an edited assembly file uses the assembler directly. Supply `--gpdasm PATH` to select a specific disassembler.
 
 The reference build used gpasm and gpdasm from gputils 1.4.0 on Ubuntu arm64. Build verification covers the HUG application address range. The bootloader, configuration words, and device-specific EEPROM contents occupy separate ranges outside this HEX. [gputils project](https://gputils.sourceforge.io/)

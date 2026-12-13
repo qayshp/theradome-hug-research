@@ -1,0 +1,1330 @@
+[
+  {
+    "space": "ram",
+    "address": "0x002",
+    "size": 1,
+    "name": "low_isr_status",
+    "description": "Saved STATUS on entry to the low-priority interrupt handler.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L23", "model/rebuild.asm#L19-L22"]
+  },
+  {
+    "space": "ram",
+    "address": "0x003",
+    "size": 1,
+    "name": "low_isr_wreg",
+    "description": "Saved WREG on entry to the low-priority interrupt handler.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L23", "model/rebuild.asm#L19-L22"]
+  },
+  {
+    "space": "ram",
+    "address": "0x004",
+    "size": 1,
+    "name": "low_isr_bsr",
+    "description": "Saved bank select register on entry to the low-priority interrupt handler.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L23", "model/rebuild.asm#L19-L22"]
+  },
+  {
+    "space": "ram",
+    "address": "0x036",
+    "size": 2,
+    "name": "charge_diagnostic_result",
+    "description": "Charge diagnostic result word. The error branch leaves the previous result in place.",
+    "confidence": "observed",
+    "evidence": ["model/inputs.md#L26-L35"]
+  },
+  {
+    "space": "ram",
+    "address": "0x03E",
+    "size": 2,
+    "name": "proximity_correction",
+    "description": "RAM copy of calibration word 0x18 used by the proximity measurement.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20726-L20732", "model/firmware-io-map.md#L74"]
+  },
+  {
+    "space": "ram",
+    "address": "0x044",
+    "size": 1,
+    "name": "volume_index",
+    "aliases": ["selected_volume"],
+    "description": "Selected volume index. The button handler cycles through four choices.",
+    "confidence": "observed",
+    "evidence": ["model/volume.md#L10", "model/volume-settings.asm#L18"]
+  },
+  {
+    "space": "ram",
+    "address": "0x045",
+    "size": 1,
+    "name": "voice_bank",
+    "description": "Bank selector used when forming the external audio address. Alternate bank contents remain unverified.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L13", "docs/voice-clips.md#L9"]
+  },
+  {
+    "space": "ram",
+    "address": "0x04A",
+    "size": 1,
+    "name": "clock_weekday",
+    "description": "Weekday after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x04B",
+    "size": 1,
+    "name": "clock_hour",
+    "description": "Hour after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x04C",
+    "size": 1,
+    "name": "clock_minute",
+    "description": "Minute after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x04E",
+    "size": 1,
+    "name": "alarm_event_flags",
+    "description": "Bit 5 records a pending real-time clock alarm for foreground dispatch.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L29"]
+  },
+  {
+    "space": "ram",
+    "address": "0x04F",
+    "size": 1,
+    "name": "indicator_flags",
+    "description": "Bit 2 selects the direction of the charging indicator fade.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L10405-L10411", "model/rebuild.asm#L10569-L10613", "model/indicator.md#L5"]
+  },
+  {
+    "space": "ram",
+    "address": "0x050",
+    "size": 12,
+    "name": "startup_data_low",
+    "description": "Startup copies 12 bytes here from program address 0xDF42.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L12"]
+  },
+  {
+    "space": "ram",
+    "address": "0x066",
+    "size": 2,
+    "name": "eeprom_read_argument",
+    "description": "Word slot supplied to the EEPROM reader, then its return value. This argument area is reused by other routines.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21234-L21272", "model/rebuild.asm#L20696-L20704", "model/session_trace.py#L30"]
+  },
+  {
+    "space": "ram",
+    "address": "0x07E",
+    "size": 2,
+    "name": "charge_message_pointer",
+    "description": "String address inspected at the charge diagnostic branch points.",
+    "confidence": "observed",
+    "evidence": ["model/check_inputs.py#L133-L139"]
+  },
+  {
+    "space": "ram",
+    "address": "0x081",
+    "size": 2,
+    "name": "clip_number",
+    "description": "Clip selector at the audio playback call boundary.",
+    "confidence": "observed",
+    "evidence": ["model/volume-settings.asm#L16", "model/voice_check.py#L71", "model/check_volume_settings.py#L59-L60"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0C0",
+    "size": 2,
+    "name": "eeprom_write_slot",
+    "description": "Word slot argument to the EEPROM write helper. The helper doubles this to form a byte address.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21582-L21594", "model/eeprom.md#L36"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0C2",
+    "size": 2,
+    "name": "eeprom_write_value",
+    "description": "Value passed to the EEPROM write helper. Low byte is stored first.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21594-L21611", "model/rebuild.asm#L21201-L21208"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0C8",
+    "size": 2,
+    "name": "spoken_number",
+    "description": "Unsigned argument to the number renderer. Other callers reuse this memory for different parameters.",
+    "confidence": "observed",
+    "evidence": ["docs/voice-clips.md#L26", "model/check_volume_settings.py#L98", "model/state_paths.py#L148"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0D0",
+    "size": 3,
+    "name": "packed_speech_digits",
+    "description": "Packed decimal digits used to select speech clips.",
+    "confidence": "observed",
+    "evidence": ["docs/voice-clips.md#L26"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0D4",
+    "size": 1,
+    "name": "count_phrase_argument",
+    "description": "Temporary copy of the WREG argument to the treatment count announcement. Other routines reuse this location.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20310-L20311", "model/volume-settings.asm#L219-L225", "model/rebuild.asm#L1708"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0E9",
+    "size": 1,
+    "name": "button_saved_gain",
+    "description": "Temporary copy of playback attenuation in the button handler.",
+    "confidence": "observed",
+    "evidence": ["model/volume.md#L29"]
+  },
+  {
+    "space": "ram",
+    "address": "0x0F3",
+    "size": 1,
+    "name": "button_event",
+    "description": "Master-switch recognizer event. Codes 2, 3 and 5 indicate short press, sustained hold and double press respectively.",
+    "confidence": "observed",
+    "evidence": ["model/inputs.md#L7-L18", "model/firmware-control-map.md#L32"]
+  },
+  {
+    "space": "ram",
+    "address": "0x257",
+    "size": 2,
+    "name": "eeprom_read_byte_address",
+    "description": "Intermediate physical byte address formed from the EEPROM reader's word slot.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21234-L21249"]
+  },
+  {
+    "space": "ram",
+    "address": "0x259",
+    "size": 2,
+    "name": "eeprom_read_value",
+    "description": "Temporary low and high EEPROM bytes copied to the reader return argument.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21257-L21271"]
+  },
+  {
+    "space": "ram",
+    "address": "0x25F",
+    "size": 2,
+    "name": "eeprom_write_byte_address",
+    "description": "Intermediate physical byte address formed from the EEPROM writer's word slot.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L21582-L21595"]
+  },
+  {
+    "space": "ram",
+    "address": "0x263",
+    "size": 2,
+    "name": "countdown_2",
+    "description": "Selector 2 countdown decremented by Timer1.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L28", "model/firmware-control-map.md#L34"]
+  },
+  {
+    "space": "ram",
+    "address": "0x265",
+    "size": 1,
+    "name": "alarm_0_weekday",
+    "description": "Schedule 0 weekday loaded from the low byte of EEPROM word 0x2B.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19731-L19743", "model/rebuild.asm#L16226-L16235", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x266",
+    "size": 1,
+    "name": "alarm_1_weekday",
+    "description": "Schedule 1 weekday loaded from the low byte of EEPROM word 0x2D.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19756-L19767", "model/rebuild.asm#L16381-L16389", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x267",
+    "size": 1,
+    "name": "alarm_0_setting",
+    "description": "Schedule 0 field loaded from the high byte of EEPROM word 0x2B. Scheduling sets this RAM byte to one. The save helper clears the high byte it writes.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19731-L19743", "model/rebuild.asm#L16226-L16235", "model/rebuild.asm#L19673-L19722"]
+  },
+  {
+    "space": "ram",
+    "address": "0x268",
+    "size": 1,
+    "name": "alarm_1_setting",
+    "description": "Schedule 1 field loaded from the high byte of EEPROM word 0x2D. Scheduling sets this RAM byte to one. The save helper clears the high byte it writes.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19756-L19767", "model/rebuild.asm#L16381-L16389", "model/rebuild.asm#L19673-L19711"]
+  },
+  {
+    "space": "ram",
+    "address": "0x269",
+    "size": 1,
+    "name": "alarm_0_hour",
+    "description": "Schedule 0 hour loaded from the high byte of EEPROM word 0x2C.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19744-L19755", "model/rebuild.asm#L16226-L16235", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x26A",
+    "size": 1,
+    "name": "alarm_1_hour",
+    "description": "Schedule 1 hour loaded from the high byte of EEPROM word 0x2E.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19768-L19779", "model/rebuild.asm#L16381-L16389", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x26B",
+    "size": 1,
+    "name": "alarm_0_minute",
+    "description": "Schedule 0 minute loaded from the low byte of EEPROM word 0x2C.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19744-L19755", "model/rebuild.asm#L16226-L16235", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x26C",
+    "size": 1,
+    "name": "alarm_1_minute",
+    "description": "Schedule 1 minute loaded from the low byte of EEPROM word 0x2E.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19768-L19779", "model/rebuild.asm#L16381-L16389", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x26D",
+    "size": 2,
+    "name": "countdown_3",
+    "description": "Selector 3 countdown decremented by Timer5.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L30", "model/firmware-control-map.md#L34"]
+  },
+  {
+    "space": "ram",
+    "address": "0x26F",
+    "size": 2,
+    "name": "treatment_countdown",
+    "aliases": ["countdown_0"],
+    "description": "Selector 0 countdown loaded with 600 ticks for active treatment and decremented by Timer1.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L28", "model/firmware-control-map.md#L34", "model/eeprom.md#L52"]
+  },
+  {
+    "space": "ram",
+    "address": "0x271",
+    "size": 2,
+    "name": "battery_correction",
+    "description": "RAM copy of battery voltage calibration word 0x14.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20696-L20704", "model/firmware-io-map.md#L71"]
+  },
+  {
+    "space": "ram",
+    "address": "0x273",
+    "size": 2,
+    "name": "core_voltage_correction",
+    "description": "RAM copy of internal voltage calibration word 0x15.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20705-L20711", "model/firmware-io-map.md#L72"]
+  },
+  {
+    "space": "ram",
+    "address": "0x275",
+    "size": 2,
+    "name": "current_correction",
+    "description": "RAM copy of current feedback calibration word 0x17.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20719-L20725", "model/firmware-io-map.md#L73"]
+  },
+  {
+    "space": "ram",
+    "address": "0x277",
+    "size": 2,
+    "name": "temperature_correction",
+    "description": "RAM copy of temperature calibration word 0x16.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20712-L20718", "model/firmware-io-map.md#L89"]
+  },
+  {
+    "space": "ram",
+    "address": "0x279",
+    "size": 2,
+    "name": "countdown_1",
+    "description": "Selector 1 countdown decremented by Timer5.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L30", "model/firmware-control-map.md#L34"]
+  },
+  {
+    "space": "ram",
+    "address": "0x27B",
+    "size": 1,
+    "name": "input_event_flags",
+    "description": "Bit 7 records button activity, bit 6 records charge-input changes and bit 0 is tested by treatment state logic.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L27", "model/firmware-control-map.md#L32", "model/session_trace.py#L16-L17", "model/session_trace.py#L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x27C",
+    "size": 1,
+    "name": "service_flags",
+    "description": "Bit 7 gates alarms, bit 5 latches the receive timeout, bit 2 gates audio and bit 1 latches serial reception.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L20644-L20648", "model/rebuild.asm#L11970-L11984", "model/rebuild.asm#L12010-L12019", "model/rebuild.asm#L20027-L20035", "model/check_volume_settings.py#L59-L60"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2A0",
+    "size": 1,
+    "name": "saved_auto_gain",
+    "description": "Saved playback attenuation used across status checks and by the volume overlay.",
+    "confidence": "observed",
+    "evidence": ["model/volume.md#L29", "model/volume-settings.asm#L219-L225"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2AD",
+    "size": 1,
+    "name": "charge_diagnostic_mode",
+    "description": "Mode byte interpreted by the charging diagnostic independently of the operating state.",
+    "confidence": "observed",
+    "evidence": ["model/inputs.md#L26-L35", "model/inputs.md#L39"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2AE",
+    "size": 1,
+    "name": "clock_century",
+    "description": "Calendar century loaded from EEPROM word 0x2A.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47", "model/eeprom.md#L30"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B0",
+    "size": 1,
+    "name": "clock_day",
+    "description": "Day of the month after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B2",
+    "size": 1,
+    "name": "clock_month",
+    "description": "Month after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B3",
+    "size": 1,
+    "name": "prompt_stage",
+    "description": "Stage of the waiting-state prompt sequence in the session model.",
+    "confidence": "inferred",
+    "evidence": ["model/session_trace.py#L16-L17", "model/rebuild.asm#L7523-L7554"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B4",
+    "size": 1,
+    "name": "requested_state",
+    "description": "Next operating state proposed by the current handler and pending event services.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L40-L42"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B5",
+    "size": 1,
+    "name": "current_state",
+    "description": "Current operating state consulted by the periodic and event handlers.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L40-L42", "model/volume.md#L12"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B7",
+    "size": 1,
+    "name": "clock_second",
+    "description": "Second after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B8",
+    "size": 1,
+    "name": "voice_variant",
+    "description": "Startup variant that affects which speech call sites run.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L14", "docs/voice-clips.md#L22"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2B9",
+    "size": 1,
+    "name": "live_gain",
+    "aliases": ["playback_gain", "playback_attenuation"],
+    "description": "Right-shift count applied to decoded samples. Larger values mean greater attenuation.",
+    "confidence": "observed",
+    "evidence": ["model/volume.md#L11", "model/firmware-io-map.md#L16", "model/volume-settings.asm#L19"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2BA",
+    "size": 1,
+    "name": "clock_year",
+    "description": "Year within century after reading the real-time clock.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L39-L47"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2D0",
+    "size": 3,
+    "name": "battery_voltage",
+    "description": "Cached battery voltage measurement used by diagnostics, treatment logging and the charging indicator.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L67-L71", "model/indicator.md#L3"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2D3",
+    "size": 3,
+    "name": "core_voltage",
+    "description": "Cached internal voltage measurement from ADC channel 30. The VDDCORE interpretation assumes the candidate family.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L72"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2D6",
+    "size": 3,
+    "name": "current_feedback",
+    "description": "Cached current feedback measurement from AN8. The external sensing topology remains unidentified.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L73"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2D9",
+    "size": 3,
+    "name": "proximity_reading",
+    "description": "Cached AN5 reading associated with the proximity diagnostic.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L74"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2DC",
+    "size": 3,
+    "name": "temperature_reading",
+    "description": "Cached temperature estimate from AN7.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L75"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2E5",
+    "size": 3,
+    "name": "indicator_phase",
+    "description": "Three-byte phase used by the charging fade.",
+    "confidence": "observed",
+    "evidence": ["model/indicator.md#L5", "model/rebuild.asm#L10405-L10411", "model/rebuild.asm#L10569-L10613"]
+  },
+  {
+    "space": "ram",
+    "address": "0x2ED",
+    "size": 12,
+    "name": "startup_data_high",
+    "description": "Startup copies 12 bytes here from program address 0xDF4E.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-control-map.md#L12"]
+  },
+  {
+    "space": "ram",
+    "address": "0x344",
+    "size": 1,
+    "name": "charge_diagnostic_valid",
+    "description": "One when the charge diagnostic recognizes a result and zero on its error path.",
+    "confidence": "observed",
+    "evidence": ["model/inputs.md#L35"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x000",
+    "size": 2,
+    "name": "completed_treatment_count",
+    "description": "Little-endian count used to interpret the completed-treatment ring. The display treats the erased word as zero.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L9", "model/eeprom.md#L32"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x002",
+    "size": 2,
+    "name": "diagnostic_counter_1",
+    "description": "Diagnostic counter group, word slot 1. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x004",
+    "size": 2,
+    "name": "diagnostic_counter_2",
+    "description": "Diagnostic counter group, word slot 2. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x006",
+    "size": 2,
+    "name": "diagnostic_counter_3",
+    "description": "Diagnostic counter group, word slot 3. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x008",
+    "size": 2,
+    "name": "diagnostic_counter_4",
+    "description": "Diagnostic counter group, word slot 4. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x00A",
+    "size": 2,
+    "name": "diagnostic_counter_5",
+    "description": "Diagnostic counter group, word slot 5. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x00C",
+    "size": 2,
+    "name": "diagnostic_counter_6",
+    "description": "Diagnostic counter group, word slot 6. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x00E",
+    "size": 2,
+    "name": "hold_counter",
+    "description": "Word slot 7 increments on the sustained-hold path in states 7 and 8.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L10", "model/eeprom.md#L42"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x010",
+    "size": 2,
+    "name": "diagnostic_counter_8",
+    "description": "Diagnostic counter group, word slot 8. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x012",
+    "size": 2,
+    "name": "diagnostic_counter_9",
+    "description": "Diagnostic counter group, word slot 9. Specific event unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x014",
+    "size": 2,
+    "name": "diagnostic_counter_10",
+    "description": "Word slot 10 in the diagnostic counter group. The treatment-counter clear routine also clears this slot.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L10", "model/eeprom.md#L32"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x028",
+    "size": 2,
+    "name": "battery_calibration",
+    "description": "Field 20 corrects battery voltage readings.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L71", "model/firmware-io-map.md#L87", "model/rebuild.asm#L20696-L20704"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x02A",
+    "size": 2,
+    "name": "core_voltage_calibration",
+    "description": "Field 21 corrects the internal voltage reading. The calculation also uses the battery estimate.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L72", "model/firmware-io-map.md#L88", "model/rebuild.asm#L20705-L20711"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x02C",
+    "size": 2,
+    "name": "temperature_calibration",
+    "description": "Field 22 is a signed temperature correction, separate from the recorded calibration temperature.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L89", "model/rebuild.asm#L20712-L20718"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x02E",
+    "size": 2,
+    "name": "current_calibration",
+    "description": "Field 23 is the correction for the measured electrical feedback channel.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L73", "model/firmware-io-map.md#L91", "model/rebuild.asm#L20719-L20725"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x030",
+    "size": 2,
+    "name": "proximity_calibration",
+    "description": "Field 24 adjusts the proximity-related reading.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L74", "model/firmware-io-map.md#L90", "model/rebuild.asm#L20726-L20732"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x032",
+    "size": 2,
+    "name": "board_test_marker",
+    "description": "Manufacturing field 25 records the setup test on the traced startup path.",
+    "confidence": "observed",
+    "evidence": ["docs/board-test-recovery.md#L11-L15", "model/rebuild.asm#L6573-L6620"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x034",
+    "size": 2,
+    "name": "manufacturing_flag_26",
+    "description": "Manufacturing flag group, word slot 26. Individual purpose unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x036",
+    "size": 2,
+    "name": "manufacturing_flag_27",
+    "description": "Manufacturing flag group, word slot 27. Individual purpose unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x038",
+    "size": 2,
+    "name": "manufacturing_flag_28",
+    "description": "Manufacturing flag group, word slot 28. Individual purpose unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x03A",
+    "size": 2,
+    "name": "calibration_marker",
+    "description": "Manufacturing field 29 records calibration on the traced startup path.",
+    "confidence": "observed",
+    "evidence": ["docs/board-test-recovery.md#L11-L15", "model/rebuild.asm#L6573-L6620"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x03C",
+    "size": 2,
+    "name": "manufacturing_flag_30",
+    "description": "Manufacturing flag group, word slot 30. Individual purpose unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x03E",
+    "size": 2,
+    "name": "manufacturing_flag_31",
+    "description": "Manufacturing flag group, word slot 31. Individual purpose unclassified.",
+    "confidence": "unknown",
+    "evidence": ["model/eeprom.md#L10"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x040",
+    "size": 4,
+    "name": "factory_install_date",
+    "description": "Diagnostic factory install date, word slots 0x20 and 0x21. Service setup can change this date.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L11", "docs/board-test-recovery.md#L41"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x044",
+    "size": 4,
+    "name": "upgrade_install_date",
+    "description": "Diagnostic upgrade install date, word slots 0x22 and 0x23.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L12"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x050",
+    "size": 4,
+    "name": "calibration_temperature",
+    "description": "Calibration temperature reference displayed from two numeric components in word slots 0x28 and 0x29.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L13", "model/firmware-io-map.md#L89"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x054",
+    "size": 2,
+    "name": "saved_clock_century",
+    "description": "Word slot 0x2A stores the calendar century in its low byte. Clock setting writes a zero high byte.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L30", "model/rebuild.asm#L21201-L21208"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x056",
+    "size": 2,
+    "name": "alarm_0_weekday_setting",
+    "description": "Word slot 0x2B loads RAM 0x265 and 0x267 in low-to-high byte order.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L51", "model/rebuild.asm#L19731-L19743"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x058",
+    "size": 2,
+    "name": "alarm_0_time",
+    "description": "Word slot 0x2C stores the first schedule's minute and hour in low-to-high byte order.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19744-L19755", "model/rebuild.asm#L16226-L16235", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x05A",
+    "size": 2,
+    "name": "alarm_1_weekday_setting",
+    "description": "Word slot 0x2D loads RAM 0x266 and 0x268 in low-to-high byte order.",
+    "confidence": "observed",
+    "evidence": ["model/firmware-io-map.md#L51", "model/rebuild.asm#L19756-L19767"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x05C",
+    "size": 2,
+    "name": "alarm_1_time",
+    "description": "Word slot 0x2E stores the second schedule's minute and hour in low-to-high byte order.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19768-L19779", "model/rebuild.asm#L16381-L16389", "model/firmware-io-map.md#L43-L47"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x064",
+    "size": 10,
+    "name": "helmet_serial_number",
+    "description": "Ten bytes printed in increasing address order by the serial number diagnostic.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L14"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x0C0",
+    "size": 1,
+    "name": "volume_preference",
+    "image": "volume",
+    "description": "Low byte of word slot 0x60 used by the volume overlay. The adjacent byte is preserved.",
+    "confidence": "observed",
+    "evidence": ["docs/volume-settings.md#L43", "model/volume-settings.asm#L141-L149", "model/volume-settings.asm#L171-L175"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x0C8",
+    "size": 800,
+    "name": "treatment_ring",
+    "description": "Fifty 16-byte records indexed by the zero-based treatment number modulo 50. The newest completed number selects the valid range.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L15-L18", "model/eeprom.md#L30-L32"]
+  },
+  {
+    "space": "eeprom",
+    "address": "0x3E8",
+    "size": 2,
+    "name": "application_revision",
+    "description": "Product code revision stored by application startup at word slot 0x1F4.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L16", "model/firmware-control-map.md#L13", "model/check_volume_settings.py#L79-L82"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF3D",
+    "size": 1,
+    "name": "t7con",
+    "description": "Bit 0 controls the timer used by the timed wait routine.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L8"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF3E",
+    "size": 1,
+    "name": "tmr7l",
+    "description": "Low byte of the counter used by the timed wait routine.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L8"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF3F",
+    "size": 1,
+    "name": "tmr7h",
+    "description": "High byte of the counter used by the timed wait routine.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L8"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF44",
+    "size": 1,
+    "name": "ccpr9l",
+    "description": "Duty register associated with the red switch-light channel.",
+    "confidence": "inferred",
+    "evidence": ["model/indicator.md#L3", "model/firmware-io-map.md#L16"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF47",
+    "size": 1,
+    "name": "ccpr8l",
+    "description": "Duty register associated with the green switch-light channel.",
+    "confidence": "inferred",
+    "evidence": ["model/indicator.md#L3", "model/firmware-io-map.md#L16"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF49",
+    "size": 1,
+    "name": "ccp3con",
+    "description": "Bits 4 and 5 contain the low two duty bits for audio playback.",
+    "confidence": "inferred",
+    "evidence": ["model/voice_check.py#L247", "model/firmware-io-map.md#L16"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF4A",
+    "size": 1,
+    "name": "ccpr3l",
+    "description": "Upper eight duty bits for audio playback.",
+    "confidence": "inferred",
+    "evidence": ["model/voice_check.py#L247", "model/firmware-io-map.md#L16"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF58",
+    "size": 1,
+    "name": "alarm_window_low",
+    "description": "Low register of the alarm value window.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20664-L20678", "model/firmware-io-map.md#L51"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF59",
+    "size": 1,
+    "name": "alarm_window_high",
+    "description": "High register of the alarm value window.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20675-L20688", "model/firmware-io-map.md#L51"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF5B",
+    "size": 1,
+    "name": "alarm_control",
+    "description": "Alarm setup writes this register before and after loading the alarm window.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20644-L20651", "model/rebuild.asm#L20689-L20694", "model/firmware-io-map.md#L51"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF5C",
+    "size": 1,
+    "name": "clock_window_low",
+    "description": "Low register of the clock value window.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21221-L21230"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF5D",
+    "size": 1,
+    "name": "clock_window_high",
+    "description": "High register of the clock value window.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21221-L21230"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF5F",
+    "size": 1,
+    "name": "clock_control",
+    "description": "Clock setup uses bit 5 to gate writes to the time fields.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21213-L21233"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF61",
+    "size": 1,
+    "name": "eedata",
+    "description": "Data byte transferred by the EEPROM helpers.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21257-L21271", "model/rebuild.asm#L21594-L21595", "model/volume-settings.asm#L23"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF62",
+    "size": 1,
+    "name": "eeadr",
+    "description": "Low byte of the physical data EEPROM address.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21244-L21249", "model/rebuild.asm#L21589-L21595", "model/volume-settings.asm#L24"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF63",
+    "size": 1,
+    "name": "eeadrh",
+    "description": "High byte of the physical data EEPROM address.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21244-L21249", "model/rebuild.asm#L21589-L21595", "model/volume-settings.asm#L25"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF68",
+    "size": 1,
+    "name": "ssp2stat",
+    "description": "Status register polled during the synchronous serial transfer.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L7"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF6A",
+    "size": 1,
+    "name": "ssp2buf",
+    "description": "Buffer register used by the synchronous serial transfer.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L7"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF7E",
+    "size": 1,
+    "name": "eecon2",
+    "description": "Key register used by EEPROM and clock write sequences.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/eeprom.md#L36", "model/rebuild.asm#L21209-L21212"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF7F",
+    "size": 1,
+    "name": "eecon1",
+    "description": "Control register for data EEPROM access and busy polling.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L9", "model/rebuild.asm#L21596-L21603", "model/volume-settings.asm#L22"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF80",
+    "size": 1,
+    "name": "porta",
+    "description": "Bit 4 supplies one input to the charging diagnostic.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L133-L135", "model/inputs.md#L26-L35"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF81",
+    "size": 1,
+    "name": "portb",
+    "description": "Bit 4 supplies the second input to the charging diagnostic. The low-priority handler reads this port on change.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L133-L135", "model/inputs.md#L26-L35", "model/firmware-control-map.md#L27"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF9D",
+    "size": 1,
+    "name": "uart_interrupt_enable",
+    "description": "Bit 5 is cleared by the receive interrupt branch.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-control-map.md#L31", "model/rebuild.asm#L12013-L12019"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xF9E",
+    "size": 1,
+    "name": "uart_interrupt_flags",
+    "description": "Bit 5 is tested when draining the UART receiver.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20010-L20014", "model/firmware-io-map.md#L24"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFA0",
+    "size": 1,
+    "name": "timer3_interrupt_enable",
+    "description": "Bit 1 gates the button recognizer's timer interrupt.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L108-L112", "model/inputs.md#L20-L22"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFA1",
+    "size": 1,
+    "name": "pir2",
+    "description": "Interrupt flags include the Timer3 event in bit 1 and the synchronous transfer event in bit 5.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L7", "model/check_inputs.py#L99-L106"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFA3",
+    "size": 1,
+    "name": "clock_interrupt_enable",
+    "description": "Bit 0 is set after programming the shared alarm.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20689-L20694", "model/firmware-io-map.md#L51"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFA4",
+    "size": 1,
+    "name": "clock_interrupt_flags",
+    "description": "Bit 0 is cleared after programming the shared alarm.",
+    "confidence": "inferred",
+    "evidence": ["model/rebuild.asm#L20689-L20694", "model/firmware-io-map.md#L51"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFAB",
+    "size": 1,
+    "name": "rcsta1",
+    "description": "EUSART1 receiver status and control used when opening the application UART.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L24-L28", "model/rebuild.asm#L20004-L20014"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFAC",
+    "size": 1,
+    "name": "txsta1",
+    "description": "EUSART1 transmitter status and control used by the timed receive path.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L24-L28", "model/rebuild.asm#L20004-L20019"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFAD",
+    "size": 1,
+    "name": "txreg1",
+    "description": "EUSART1 output byte for the serial transmit path.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L24", "model/rebuild.asm#L20496-L20500", "model/rebuild.asm#L22171"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFAE",
+    "size": 1,
+    "name": "rcreg1",
+    "description": "EUSART1 input byte read when draining the receive buffer.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L24", "model/rebuild.asm#L20010-L20014"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFB1",
+    "size": 1,
+    "name": "t3con",
+    "description": "Timer3 control. The switch recognizer checks bit 0 for timer activity.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L99-L112", "model/inputs.md#L20"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFB2",
+    "size": 1,
+    "name": "tmr3l",
+    "description": "Low byte of the button timing counter.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L108-L112", "model/inputs.md#L20"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFB3",
+    "size": 1,
+    "name": "tmr3h",
+    "description": "High byte of the button timing counter.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L108-L112", "model/inputs.md#L20"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFBA",
+    "size": 1,
+    "name": "pir5",
+    "description": "The timed wait routine polls bit 3 for Timer7 overflow.",
+    "confidence": "inferred",
+    "evidence": ["model/controller.md#L8"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFC2",
+    "size": 1,
+    "name": "adc_control",
+    "description": "ADC front end writes channel selection and polls bit 1 for conversion completion.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L67", "model/rebuild.asm#L17077-L17089", "model/rebuild.asm#L17164-L17170"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFC3",
+    "size": 1,
+    "name": "adc_result_low",
+    "description": "Low result byte copied after ADC conversion.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L67", "model/rebuild.asm#L17164-L17174"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFC4",
+    "size": 1,
+    "name": "adc_result_high",
+    "description": "High result byte copied after ADC conversion.",
+    "confidence": "inferred",
+    "evidence": ["model/firmware-io-map.md#L67", "model/rebuild.asm#L17164-L17174"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFD8",
+    "size": 1,
+    "name": "status",
+    "description": "Processor status including carry and zero flags, saved by the low-priority handler.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19-L22", "model/firmware-control-map.md#L23", "model/state_paths.py#L63"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFE0",
+    "size": 1,
+    "name": "bsr",
+    "description": "Bank select register saved by the low-priority interrupt handler.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19-L22", "model/firmware-control-map.md#L23"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFE8",
+    "size": 1,
+    "name": "wreg",
+    "aliases": ["wreg_address"],
+    "description": "Working register used for arguments, arithmetic and return values.",
+    "confidence": "observed",
+    "evidence": ["model/rebuild.asm#L19-L22", "model/firmware-control-map.md#L23", "model/volume-settings.asm#L17", "model/voice_check.py#L45"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF0",
+    "size": 1,
+    "name": "button_interrupt_control",
+    "description": "Switch interrupt flags and enable bits used by the input recognizer.",
+    "confidence": "inferred",
+    "evidence": ["model/check_inputs.py#L99-L112", "model/inputs.md#L22"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF2",
+    "size": 1,
+    "name": "intcon",
+    "description": "Interrupt control register. The EEPROM writer masks bit 7 for the write operation.",
+    "confidence": "observed",
+    "evidence": ["model/eeprom.md#L36", "model/rebuild.asm#L21599", "model/check_volume_settings.py#L85-L87"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF3",
+    "size": 2,
+    "name": "multiply_result",
+    "description": "Low and high result bytes of the hardware multiply operation in the voice model.",
+    "confidence": "observed",
+    "evidence": ["model/voice_check.py#L143"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF5",
+    "size": 1,
+    "name": "table_latch",
+    "description": "Program byte read through the table pointer in the voice model.",
+    "confidence": "observed",
+    "evidence": ["model/voice_check.py#L116-L118"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF6",
+    "size": 3,
+    "name": "table_pointer",
+    "description": "Little-endian address incremented after a program byte read in the voice model.",
+    "confidence": "observed",
+    "evidence": ["model/voice_check.py#L116-L118"]
+  },
+  {
+    "space": "sfr",
+    "address": "0xFF9",
+    "size": 1,
+    "name": "pcl",
+    "description": "Low program-counter register. The stock decoder treats writes here as unresolved control flow.",
+    "confidence": "observed",
+    "evidence": ["model/tools/rebuild.py#L141"]
+  }
+]

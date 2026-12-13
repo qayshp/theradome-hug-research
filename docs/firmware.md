@@ -13,11 +13,13 @@ The original HEX preserves the original CRLF line endings, 794 records of 64 dat
 
 ## Inspecting and reproducing the files
 
-From the repository root, use Python 3 to check the HEX and the supplied binary. The second command writes a new raw binary from the HEX. Both work offline.
+From the repository root in a Unix shell, use Python 3.10+ to check the HEX and the supplied binary. Extract a copy into a fresh directory because the extractor rejects existing files. Both checks work offline.
 
 ```sh
 python3 model/tools/rebuild.py verify outputs/myTheradome-LH80-labeled.hex --binary outputs/myTheradome-LH80-labeled.bin
-python3 model/tools/rebuild.py extract --output /tmp/theradome-application.bin
+scratch=$(mktemp -d) || exit 1
+python3 model/tools/rebuild.py extract --output "$scratch/theradome-application.bin"
+cmp "$scratch/theradome-application.bin" outputs/myTheradome-LH80-labeled.bin
 ```
 
 To verify the assembly independently, run `sh model/rebuild.sh` with Python 3 and gputils on the path. It assembles the recovered source, checks all addresses and bytes against the archived HEX, then checks the decoded bytes against the supplied binary. The 18F66K22 assembler profile reproduces the instruction encoding. The register map and initialized ports favor a large-flash PIC18 K22-family controller. A physical part number or board revision would give stronger attribution. [Assembly](../model/rebuild.asm) · [Controller evidence](../model/controller.md) · [gputils](https://gputils.sourceforge.io/)

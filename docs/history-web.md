@@ -8,9 +8,13 @@ History Web keeps an LH40 treatment archive in your browser profile on this devi
 2. Open History Web in the browser profile where you want to keep the records. Under **Local archive**, select **Import CSV** and choose the file. This also works with a previous **Export CSV** from History Web. The file is read locally. You can do this with the helmet disconnected and the login field empty. [Open History Web](https://qayshp.github.io/theradome-hug-research/)
 3. Check the counts for **new**, **already saved**, and **archived**. Importing the same file again adds zero records. An older backup can fill gaps even after a newer USB import. A malformed file or a treatment number with conflicting data stops the whole import before any rows are saved.
 
-Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number. **Export CSV** downloads the full archive.
+Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number.
+
+**Back up your archive.** If you imported in another tab, reload this page first. Check the record count and newest treatment, then choose **Export CSV**. The download includes all rows loaded in this tab, even when a chart shows a shorter range. An older tab can omit newer imports. Keep a copy outside the browser before clearing site data or changing browsers.
 
 ## Read the charts
+
+**Activity range** changes the monthly and time-of-day charts. The battery range changes the plotted points and the inspection slider. Streaks, charging intervals and the estimate use the full saved history regardless of those controls.
 
 After importing records, select **Charts** at the top of the page. The activity range includes the current calendar month and the preceding months. **Monthly consistency** shows the number of completed treatments and the number of distinct days with a completion. A zero means the archive has no saved treatments for that month. **Time of day** groups finishes into four-hour bands using the helmet’s clock.
 
@@ -45,7 +49,7 @@ History Web uses Web Serial directly. Opening stock HUG to establish a session f
 
 ## Where your data is stored
 
-History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display, count, and import time, replacing the previous capture. The charts are calculated from the local archive when the page loads and after imports. **Export CSV** downloads all archived treatment rows. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
+History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display, count, and import time, replacing the previous capture. The charts are calculated from the local archive when the page loads and after imports. **Export CSV** downloads the rows currently loaded in this tab. Reload first if another tab imported records. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
 
 The archive belongs to the browser profile on this device and the site origin (`https://qayshp.github.io`). Pages on that same origin share the browser’s storage boundary. The archive persists across reloads in the same profile. Export a CSV backup before clearing site data or switching devices or profiles. Private browsing can discard the archive when the session ends. [How browsers store site data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
@@ -56,6 +60,24 @@ GitHub Pages serves the static app files and logs visitor IP addresses for secur
 The app checks the diagnostics menu, reads the parameter display for the revisions and completed-treatment count, then reads the treatment log. At the end of a completed read it sends Escape to exit diagnostics and closes the port. It discards the parameter display and login. [Serial implementation](../web/history/serial.js) · [How the helmet stores treatments](../model/eeprom.md)
 
 ## Verification
+
+For a local preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory web/history` from the repository root and open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Use `python3` on systems where that names Python 3. Serve a clean checkout containing only site files. Extra files under that directory are served too. Keep captures and exports elsewhere. Stop the server with Ctrl+C.
+
+This origin has its own browser archive, even compared with `localhost` on the same port. Use a disposable browser profile and synthetic CSVs for tests. The [Drive branch](status.md#establish-your-baseline) has its own opt-in page and origin requirements. Local preview of the base site requires no Google setup.
+
+### Two-tab backup check
+
+Use a new browser profile with an empty archive and the same preview URL in both tabs. Save two temporary CSVs outside the checkout. For the first, copy only the header and row 1. For the second, copy all three lines. [CSV fixtures](../tests/web-history/csv.test.mjs)
+
+```csv
+session_number,finished_at_helmet_local,helmet_weekday,battery_voltage_v,temperature_c,laser_current_ma
+1,2024-02-01 12:15:00,THU,3.91,23.00,10.48
+2,2024-02-02 13:15:00,FRI,3.85,23.20,10.48
+```
+
+Import the first file in A. Open B and confirm one treatment. Import the second file in A. Export from B before and after a reload. On the reviewed version the first export omits row 2 and the second includes it. A fix should make both exports contain exactly two treatments. [Export handler](../web/history/app.js#L144)
+
+### Automated tests and earlier results
 
 Run `node --test tests/web-history/*.test.mjs` with Node 24. The USB tests use synthetic replies to check the bytes sent during a fresh login and an existing session, unexpected replies and incomplete reads. CSV tests cover Windows line endings, quoted fields, reordered records, archives longer than 50 treatments, exact export after import, conflicting rows and restoring older gaps. The chart tests cover calendar boundaries, treatment days and streaks, voltage-rise thresholds, incomplete intervals, and when historical recharge estimates are available. [Simulator and archive tests](../tests/web-history) · [Pages workflow](../.github/workflows/history-web.yml)
 

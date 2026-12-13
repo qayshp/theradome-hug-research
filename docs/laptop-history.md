@@ -22,9 +22,12 @@ In **Settings**, choose the folder that already contains `treatments.csv` to con
 
 To bring this history into a browser, choose **Local archive → Import CSV** in History Web and open the same `treatments.csv`. For a different computer, copy the CSV there first. [Import an existing treatment CSV](history-web.md#import-an-existing-treatment-csv)
 
-1. Connect the charged helmet with a USB data cable, keep it off your head, and choose **Import treatments**. If prompted, hold the master switch until the helmet speaks its revision, then release it. The window reports when the import is complete.
-2. Choose **Open chart** to view the updated chart in your usual image viewer. This also works with the helmet disconnected.
-3. Choose **Sync clock…** only when you want to set the helmet’s clock. The window shows the laptop’s local time and asks you to confirm. The tool reads the helmet clock back after setting it.
+1. Connect the charged helmet with a USB data cable and keep it off your head. **Check the selected port before every import or clock sync.** If the saved port is missing, the app can select the first available port, including an unrelated serial device. On Windows, match the COM number to the helmet in [Device Manager](usb-setup.md#windows). If you cannot identify it, stop here.
+2. Choose **Import treatments**. If prompted, hold the master switch until the helmet speaks its revision, then release it. The window reports when the import is complete.
+3. Choose **Open chart** to view the updated chart in your usual image viewer. This also works with the helmet disconnected.
+4. Choose **Sync clock…** only when you want to set the helmet’s clock. The window shows the laptop’s local time and asks you to confirm. The tool reads the helmet clock back after setting it.
+
+The helmet keeps the last **50 completed treatments**. “Archive is up to date” means this import found no new rows. Earlier numbers may still be missing. Check the first and last numbers and any gaps in `treatments.csv`. The command-line import reports missing ranges and the clock offset.
 
 ## Command-line setup
 
@@ -56,7 +59,7 @@ The import reads the diagnostic parameters, clock and completed-treatment displa
 
 Keep the archive folder outside your repository. Use one folder for each helmet. If the clock has been corrected, earlier treatment timestamps retain the values stored at the time. The archive is sorted by treatment number so a clock correction does not move records out of sequence.
 
-The helmet retains the latest **50 completed treatments**. Import periodically to build a longer history. Overlapping reads merge by treatment number, and repeated imports add zero duplicates. The tool reports missing ranges, such as older records from before your first import. If the same number has different data, the tool stops and keeps the raw capture and existing CSV. [Treatment log format and retention](../model/eeprom.md) · [How to interpret the measurements](treatment-analysis.md)
+Import before another 50 treatments pass to keep overlapping records. Repeated imports merge by treatment number and add zero duplicates. If the same number has different data, the tool stops and keeps the raw capture and existing CSV. [Treatment log format and retention](../model/eeprom.md) · [How to interpret the measurements](treatment-analysis.md)
 
 ## Replay a saved capture
 
@@ -66,7 +69,9 @@ Use `import-log` to reprocess a complete treatment display without connecting th
 python tools/lh40_history.py import-log --archive $historyDir --completed-count 244 'C:\path\to\treatments.txt'
 ```
 
-Replaying a complete capture also rebuilds the chart. If the CSV or chart is open in another program and the update fails, close it and replay the saved capture.
+If a chart update fails, the CSV may already be current while **Open chart** still opens an older PNG. Close any programs using the files and replay the latest complete capture to rebuild the chart. Check its newest treatment against the CSV.
+
+Replay uses the live counter checks. A capture whose last number predates the entire current archive can be rejected as a possible reset. Keep both originals. To inspect an older capture, replay it into a separate empty folder. [History Web](history-web.md#import-an-existing-treatment-csv) can combine the resulting CSV with a newer CSV from the same helmet.
 
 ## Set the clock explicitly
 
@@ -87,7 +92,7 @@ python -B -m unittest discover -s tests -p 'test_lh40_*.py'
 node tests/test_lh40_usb.js
 ```
 
-On a desktop with Tk and Matplotlib, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and a simulated helmet. It checks that importing generates the chart and that declining the separate clock confirmation sends no sync request.
+On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and a simulated helmet. It checks that importing generates the chart and that declining the separate clock confirmation sends no sync request. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
 
 The Windows Start menu launch was verified with the existing archive. A Linux ARM64 test used a simulated serial port with the original HUG JAR and Java 8. It verified import through capture, CSV and chart generation, plus a separate clock sync through two advancing readbacks.
 
@@ -96,6 +101,8 @@ In a command-line test on the physical LH40, the tool read the clock and treatme
 A separate command-line run verified `sync-clock`. The helmet was about 11 seconds ahead, acknowledged the write with `Date Set`, and then returned two readings that advanced by two seconds and matched the laptop’s displayed second. [Clock protocol and earlier hardware check](verification.md#live-evo-lh40-tests)
 
 ### Live Windows app tests
+
+These observations refer to the source launcher before packaging. The [release and verification record](status.md#evidence-by-component) separates them from the later ZIP tests.
 
 On November 28, 2026, both tests ran from the LH40 History Start menu shortcut on Windows ARM64 with an EVO LH40 at application revision 126 and bootloader revision 6 on COM7.
 
@@ -108,4 +115,4 @@ The raw replies and personal treatment timestamps are stored in the local archiv
 
 ## Build the Windows download
 
-The packaging workflow builds the portable ZIPs on separate x64 and ARM64 Windows runners using Python 3.13.17. It runs the history and desktop tests, launches the executable extracted from each ZIP in self-test mode, and uploads each ZIP with its SHA-256. The self-test exercises the bundled desktop, chart renderer and USB script without opening a serial port. [Windows packaging workflow](../.github/workflows/desktop-windows.yml)
+The packaging workflow builds portable ZIPs on separate x64 and ARM64 Windows runners. It runs the history and desktop tests, launches the executable extracted from each ZIP in self-test mode, and uploads each ZIP with its SHA-256. The packaged self-test exercises the window and chart renderer and checks that the USB script is present. The optional Java bridge startup check requires `LH40_SMOKE_HUG_DIR`, which the standard workflow leaves unset. Separate simulations exercise the protocol. The physical Windows tests above cover one helmet. [Windows workflow](../.github/workflows/desktop-windows.yml) · [Packaged self-test](../packaging/windows/launch.py)

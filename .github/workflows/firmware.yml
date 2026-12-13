@@ -38,6 +38,11 @@ jobs:
       - name: Verify the stock rebuild
         run: sh model/rebuild.sh
 
+      - name: Check the symbol catalogue against both assembled images
+        run: |
+          python3 -B -m model.tools.symbols check
+          python3 -B -m unittest discover -s tests -p 'test_firmware_symbols.py'
+
       - name: Check states, inputs, and voice
         run: |
           python3 -B model/check_states.py
@@ -61,6 +66,8 @@ jobs:
           )
           python3 -B model/check_volume_settings.py "$artifact_dir/volume-settings.hex" \
             --compare-to "$RUNNER_TEMP/a99c969.hex"
+          LH40_TEST_VOLUME_HEX="$artifact_dir/volume-settings.hex" \
+            python3 -B -m unittest discover -s tests -p 'test_firmware_guards.py'
           PYTHONPATH=tools python3 -B - "$artifact_dir/volume-settings.hex" <<'PY'
           from pathlib import Path
           import sys

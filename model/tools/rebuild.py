@@ -171,7 +171,8 @@ def generate(disassembler, reference, output):
         else:
             lines.append(f"        dw      0x{words[pc]:04x}                      ; {pc:04X}")
     lines.append("        end")
-    output.write_text("\n".join(lines) + "\n")
+    with output.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write("\n".join(lines) + "\n")
     print(f"{len(live)} instruction mnemonics, {2*(len(live)+len(consumed))} bytes. "
           f"{len(words)-len(live)-len(consumed)} remaining literal words.")
 
@@ -181,7 +182,7 @@ def main():
     commands = parser.add_subparsers(required=True, dest="command")
     generator = commands.add_parser("generate")
     generator.add_argument("--gpdasm", default="gpdasm")
-    generator.add_argument("--output", type=Path, default=SOURCE)
+    generator.add_argument("--output", type=Path, required=True, help="new scratch listing, never the annotated source")
     verifier = commands.add_parser("verify")
     verifier.add_argument("image", type=Path)
     verifier.add_argument("--binary", type=Path, help="also compare the raw bytes in address order")
@@ -190,11 +191,15 @@ def main():
     extractor = commands.add_parser("extract", help="write the raw contiguous application bytes")
     extractor.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.command in ("generate", "extract"):
+        if args.output.resolve() == SOURCE.resolve() or args.output.exists():
+            parser.error("choose a new scratch file outside the annotated source")
     if args.command == "generate":
         generate(args.gpdasm, ORIGINAL, args.output)
         return 0
     if args.command == "extract":
-        args.output.write_bytes(contiguous_bytes(load_hex(ORIGINAL)))
+        with args.output.open("xb") as stream:
+            stream.write(contiguous_bytes(load_hex(ORIGINAL)))
         return 0
     if args.command == "diff":
         report_diff(ORIGINAL, args.image)

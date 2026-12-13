@@ -1,0 +1,32 @@
+{
+  "levels": [
+    {"index": 0, "name": "Loud",   "right_shifts": 0,  "preference_byte": "0xC3"},
+    {"index": 1, "name": "Medium", "right_shifts": 1,  "preference_byte": "0xC6"},
+    {"index": 2, "name": "Soft",   "right_shifts": 3,  "preference_byte": "0xC9"},
+    {"index": 3, "name": "Silent", "right_shifts": 14, "preference_byte": "0xCC"}
+  ],
+  "evidence": ["model/volume.md#L14-L19", "model/volume-settings.asm#L86-L104", "model/volume-settings.asm#L185-L192", "model/check_volume_settings.py#L12-L14"],
+  "labels": {
+    "volume_index_gain": "Map a valid selection to a sample shift count. Preserve the live shift if the selection exceeds three.",
+    "volume_valid_index": "Compute the shift count for an index in the range 0 through 3.",
+    "volume_store_gain": "Select RAM bank 2 and store the shift count at 0x2B9.",
+    "volume_feedback": "Apply the selection and continue at the stock button feedback clip.",
+    "volume_startup": "Preserve the stock revision write, check the saved volume code and default to Loud on an invalid code.",
+    "volume_cycle": "Advance the volume index and wrap after Silent.",
+    "volume_save": "Wait for the previous write and save one encoded preference byte.",
+    "volume_save_wait": "Wait for completion, clear write enable and resume stock button feedback.",
+    "volume_encode": "Encode the low two selection bits as C3, C6, C9 or CC in WREG.",
+    "volume_auto_report": "Save the incoming shift before the automatic countdown report.",
+    "volume_speech": "Apply the selection and restore the argument expected by the countdown speech tail.",
+    "volume_apply": "Tail call the selection to shift conversion.",
+    "volume_prompt_clip": "Save the incoming shift and apply the selection to an ordinary prompt.",
+    "volume_play_prompt": "Play a prepared clip before restoring the prior shift.",
+    "volume_prompt_restore": "Restore the incoming shift from RAM 0x2A0.",
+    "volume_count_prompt": "Preserve WREG and the incoming shift around a numbered prompt.",
+    "volume_status_entry": "Start status dispatch with the selection or fall back to Loud.",
+    "volume_fault_floor": "Cap the right shift at three for an alert that blocks or stops treatment.",
+    "volume_status_fault_clip": "Apply the Soft minimum for a blocking status sequence.",
+    "volume_replay_clip": "Reload the clip number and continue in the stock clip player.",
+    "volume_fault_prompt": "Play a blocking prompt outside the shared status routine, then restore the prior shift."
+  }
+}

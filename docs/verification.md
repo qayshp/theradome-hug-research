@@ -4,6 +4,40 @@ The tested unit was a Theradome EVO LH40 with application revision 126 and bootl
 
 [USB, clock and alarm details](usb-clock-details.md) records the serial exchanges and their limits. [Treatment analysis](treatment-analysis.md) gives the figures, likely charging windows and current-feedback trace. [Archive and firmware test evidence](research-evidence.md) distinguishes the first two experimental builds and links the later tests.
 
+## Start offline
+
+Use a clean checkout of the [revision you intend to test](status.md#establish-your-baseline). Commands assume the repository root. Use Python 3.10+ with assertions enabled (`python3` on many Unix systems, `python` or `py -3` on Windows). Node 24 runs the JavaScript tests without installing npm packages. No HUG, account, credentials, cable or hardware is required for these checks. Run just the rows relevant to your change. Stop on a nonzero exit.
+
+| Task | Implementation and checks |
+|---|---|
+| Docs or onboarding | `python -B tools/check_doc_links.py` checks relative links in the README and Markdown under `docs/` and `model/`. Also follow the [review procedure](#documentation-review) for new entry points. |
+| Python logic, archive, bundle preparation or verifier | `python -B -m unittest discover -s tests -p "test_*.py"` runs the standard-library suite. [History](../tools/lh40_history.py) delegates merging to [archive logic](../tools/lh40_archive.py). The [preparer](../tools/prepare_hug_update.py) has separate synthetic tests. |
+| Desktop USB and clock | `node tests/test_lh40_usb.js` uses simulated ports for the [JavaScript bridge](../tools/lh40_usb.js). The live bridge uses HUG’s Java 8 runtime. For the [desktop window](../tools/lh40_desktop.py), use [Tk, Matplotlib and a display](laptop-history.md#verification). |
+| History Web | `node --test tests/web-history/*.test.mjs` covers [CSV validation](../web/history/csv.js), [archive logic](../web/history/archive.js), [USB](../web/history/serial.js) and [charts](../web/history/insights.js). [Local preview](history-web.md#verification) is optional. |
+| Firmware, no toolchain | `python -B model/check_states.py` and `python -B model/check_voice_numbers.py` exercise [stock behavior](../model/README.md). On a revision containing the [catalogue](../model/symbols/README.md), run `python -B -m model.tools.symbols find 0x74EC` to see both address meanings. |
+| Firmware build and regression | In Linux or WSL with gputils, run `sh model/rebuild.sh` and `python3 -B -m model.tools.symbols check`. Follow [volume checks](volume-settings.md#offline-build-and-test) for one image or the [full comparison](volume-settings.md#reproduce-the-direct-comparison) with Git history. Check the expected file hash. Linux shared-library input and voice comparisons additionally require a C compiler. Use the exact [CI commands](../.github/workflows/firmware.yml) with `RUNNER_TEMP` pointing to an empty temporary directory. |
+
+The firmware guard test uses a structural fixture unless `LH40_TEST_VOLUME_HEX` points to a freshly built image. The full workflow supplies this variable. Passing simulations alone cannot validate hardware. For dated outcomes see [current status](status.md) and [review evidence](roadmap.md#review-evidence).
+
+### Drive branch only
+
+On [the Drive prototype](https://github.com/qayshp/theradome-hug-research/tree/ed0ff9d), the same Node command includes sync tests. The additional [two-profile browser test](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/tests/web-history/drive-browser.mjs) runs with `node tests/web-history/drive-browser.mjs`. It uses simulated Google endpoints, isolated profiles and synthetic records. Supply Playwright resolvable from the test or set `PLAYWRIGHT_MODULE` to the absolute path of an external Playwright or playwright-core package. It uses installed Edge and Chrome by default. Set `BROWSER_CHANNELS` to `chrome` or `msedge` to use one available browser. No real sign-in is needed. An actual sync requires a separate [registered origin and consenting tester](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/docs/history-web.md#configure-google-drive-sync).
+
+### External and private artifacts
+
+- Stock application inputs and redacted research are tracked. For optional vendor checks use the [original downloads and fingerprints](discovery.md), [package verifier](../tools/verify_packages.py) and [runtime setup](laptop-history.md#run-from-source). If a vendor link fails, request an authorized matching copy from the maintainer through a private channel. Keep package provenance and hashes. A changed hash needs investigation before use.
+- Store installers, prepared JARs, captures, exports, browser profiles and local settings outside the checkout. The ignore file is not a privacy filter. For an unavailable trace, request the smallest redacted example or a synthetic equivalent from the owner. A trial may require their participation. Never ask for a password, token or personal archive in an issue. See [Java redactions](java.md#editorial-redactions-in-the-java-listings) and [what the original records establish](research-evidence.md#what-the-original-transfer-records-establish).
+- A private preview address, Google project or personal Start menu shortcut is unnecessary for offline development. If raw evidence is unavailable, cite the published observation and label it as reported. Reproduce what you can with fixtures.
+
+## Documentation review
+
+For ordinary changes, follow the [definition of done](../AGENTS.md#definition-of-done). Use this longer review at a release, handoff or major architecture change.
+
+1. Compare [status](status.md) with the checkout, upstream branches, issues, PRs, Actions run revisions, tags and release assets. Separate verified source, shipped binaries and owner reports. Preserve dates, rejected approaches and the scope of older tests.
+2. Follow the README as a new contributor. Run the applicable baseline in a clean checkout. Check platform assumptions, working directories and dependencies. Inspect hardware, account and publication commands without invoking them.
+3. Run the link checker. Manually check root guidance links including AGENTS.md, external destinations, source-line meanings and the contents of command examples. The checker only checks that source line numbers are in bounds. Review the catalogue’s JSON evidence links after moving cited text.
+4. Ask an independent reader to find one task, its evidence and a safe verification route using the repository alone. Fix gaps. Record the revision, environment, commands actually run, failures, pending tests and next action in the relevant status, task or PR. Keep personal details out of that record.
+
 ## Live EVO LH40 tests
 
 | Test | Observed result |

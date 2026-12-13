@@ -1,8 +1,21 @@
 # Theradome LH40 tools and firmware research
 
-This repository contains the LH40 History app, a firmware volume fix, and research on Theradome’s HUG updater and helmet firmware.
+You can save and chart treatment history with the helmet’s existing firmware. Changing the volume behavior is a separate, experimental firmware update.
 
-For either tool, start with [USB setup and FTDI driver downloads](docs/usb-setup.md) if you need to connect a helmet.
+| I want to… | Start here | What I need |
+|---|---|---|
+| View charts or import a CSV | [Open History Web](https://qayshp.github.io/theradome-hug-research/) | A browser and a CSV. No helmet connection needed. |
+| Read treatments directly in a browser | [Web USB instructions](docs/history-web.md#first-usb-import) | A browser with Web Serial, a data cable and the helmet login. |
+| Archive raw USB replies or set the clock | [LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) | The desktop app and [Theradome’s HUG installation](docs/laptop-history.md#windows-download). |
+| Evaluate the volume fix | [Compatibility and installation guide](docs/custom-firmware.md) | A matching helmet, the verified HEX, a bundle preparer and HUG. Read the recovery limits first. |
+
+For any USB connection, start with [USB setup and FTDI driver downloads](docs/usb-setup.md).
+
+## Continue development
+
+1. Read [contributor guidance for people and agents](AGENTS.md) and [current status](docs/status.md) to choose the right revision. The published site, desktop release and open branches can differ.
+2. Follow the [offline checks for your task](docs/verification.md#start-offline). No helmet or vendor software is needed for the baseline.
+3. Use the [backlog](docs/backlog.md) for open work and acceptance criteria. The [roadmap](docs/roadmap.md) explains design choices and [firmware symbols](model/symbols/README.md) connects names to assembly evidence.
 
 <a name="save-treatment-history-and-check-the-clock"></a>
 
@@ -12,7 +25,7 @@ In **History Web**, import your desktop `treatments.csv` or read completed treat
 
 **Charts** show treatment time of day, monthly totals, daily and weekly streaks, battery voltage, and likely charging intervals. [Read the charts](docs/history-web.md#read-the-charts)
 
-Import completed treatments over USB, save the raw replies locally, and update a CSV and chart. **Sync clock** asks for separate confirmation. LH40 History works with the helmet’s existing firmware. The Windows download includes Python.
+**LH40 History for desktop** saves raw USB replies locally and updates a CSV and chart. **Sync clock** asks for separate confirmation. The Windows download includes Python.
 
 - [Download LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) for x64 or ARM64.
 - [Set up HUG and use the app](docs/laptop-history.md#windows-download) with the Windows download, or use the source and command-line instructions in the same guide.
@@ -31,6 +44,8 @@ One **EVO LH40** reporting application revision **126** and bootloader revision 
 - [Build or edit the firmware from source](docs/custom-firmware.md#rebuild-a-reference-image) covers the stock rebuild, volume checks, and a small assembly example.
 
 ## GitHub Actions builds
+
+Check the [publication boundaries](docs/status.md#publication-boundaries) before dispatching workflows. A manual web run on main can deploy the site.
 
 - **LH40 History.** Pull requests that affect the app or its packaging build and test the x64 and ARM64 Windows packages before merge. [Windows workflow](.github/workflows/desktop-windows.yml) · [Build instructions](docs/laptop-history.md#build-the-windows-download)
 - **Firmware.** Successful builds on `main` attach `volume-settings.hex` and `SHA256SUMS`. [Firmware workflow](.github/workflows/firmware.yml) · [Tagged firmware release instructions](docs/custom-firmware.md#prepare-a-tagged-release)

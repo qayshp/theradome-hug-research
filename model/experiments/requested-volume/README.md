@@ -1,5 +1,7 @@
 # Requested remaining-time volume
 
+**Historical, offline-only experiment.** This was the first button-requested volume test. The installed line of work began with the later persistent-volume overlay. For the tested release, use the [current build guide](../../../docs/volume-settings.md#offline-build-and-test). See [the comparison of both early builds](../../../docs/research-evidence.md#distinguishing-the-two-builds) before interpreting their different checksums.
+
 This experimental offline build is based on the archived HUG application revision 126, labeled LH80. In active and paused treatment, a single press requests the remaining time at the selected volume. The spoken number and its suffix both use the selected gain. After the report, the handler restores the previous effective gain.
 
 | Selected level | Digital shift during the report |
