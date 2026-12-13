@@ -46,7 +46,7 @@ The preference uses **data EEPROM byte `0xC0`**, the low byte of word slot `0x60
 
 **Use normal Python with assertions enabled.** Unset `PYTHONOPTIMIZE` and avoid `-O` or `-OO`. The volume verifier now refuses to run under optimization. Earlier versions could print a passing count after skipping checks. The `-B` option below only suppresses bytecode cache files. [Verifier](../model/check_volume_settings.py#L514-L556) · [Python assertion behavior](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)
 
-From the repository root with Python 3 and gputils installed, run these commands in Linux or WSL. The build here used gpasm 1.4.0.
+From the repository root with Python 3.10+ and gputils installed, run these commands in Linux or WSL. The build here used gpasm 1.4.0.
 
 ```sh
 build_dir=$(mktemp -d)
@@ -72,19 +72,26 @@ The direct verifier matched the two builds in **4,608 cases**. It reran all 4,35
 
 #### Reproduce the direct comparison
 
-After building the image above, build the baseline in a separate working tree and pass both HEX files to the verifier. The current checkout also runs the new count-readout checks against the stock button handler.
+Use a full Git clone, Python 3.10+, gputils and tar in the same Linux or WSL environment. A source ZIP lacks Git history. A shallow clone may lack the comparison commit. A linked checkout created by Windows Git can point outside WSL’s path namespace. If the first Git check fails, use a full clone made with Git in that shell or run the [single-image checks](#offline-build-and-test) and report the comparison as outstanding.
+
+This self-contained comparison builds both images in a fresh temporary directory. It reads the pinned baseline directly from Git and leaves your working tree alone. The earlier 798-row image is for offline comparison only.
 
 ```sh
-baseline_dir=$(mktemp -d)
-git worktree add --detach "$baseline_dir/source" a99c9692e2d5de9cc328974091f2274d9d3085fb
 (
-  cd "$baseline_dir/source"
-  python3 -B -m model.tools.build_volume_settings "$baseline_dir/a99c969.hex"
+  set -eu
+  base=a99c9692e2d5de9cc328974091f2274d9d3085fb
+  git cat-file -e "$base^{commit}"
+  scratch=$(mktemp -d)
+  git archive --format=tar --output="$scratch/base.tar" "$base" model outputs
+  mkdir "$scratch/base"
+  tar -xf "$scratch/base.tar" -C "$scratch/base"
+  (cd "$scratch/base" && python3 -B -m model.tools.build_volume_settings "$scratch/base.hex")
+  python3 -B -m model.tools.build_volume_settings "$scratch/current.hex"
+  python3 -B model/check_volume_settings.py "$scratch/current.hex" --compare-to "$scratch/base.hex"
 )
-python3 -B model/check_volume_settings.py "$build_dir/volume-settings.hex" \
-  --compare-to "$baseline_dir/a99c969.hex"
-git worktree remove "$baseline_dir/source"
 ```
+
+On the reviewed volume source expect 9,984 instruction-level cases and 4,608 modeled comparisons. The standalone run without `--compare-to` reports 9,728 cases. Check the exit status as well as the totals.
 
 The verifier checks the baseline digest before comparing ordered clip and number requests, gain, audio enable, registers, RAM, and modeled EEPROM and peripheral activity. [Comparison verifier](../model/check_volume_settings.py)
 

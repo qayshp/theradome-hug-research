@@ -11,7 +11,11 @@ You can save and chart treatment history with the helmet’s existing firmware. 
 
 For any USB connection, start with [USB setup and FTDI driver downloads](docs/usb-setup.md).
 
-**Continuing development?** Start with the [task checklist and verification commands](docs/backlog.md). The [project review and roadmap](docs/roadmap.md) records the evidence and reasoning behind each work area. The [firmware symbol catalogue](model/symbols/README.md) includes offline lookup by name and address.
+## Continue development
+
+1. Read [contributor guidance for people and agents](AGENTS.md) and [current status](docs/status.md) to choose the right revision. The published site, desktop release and open branches can differ.
+2. Follow the [offline checks for your task](docs/verification.md#start-offline). No helmet or vendor software is needed for the baseline.
+3. Use the [backlog](docs/backlog.md) for open work and acceptance criteria. The [roadmap](docs/roadmap.md) explains design choices and [firmware symbols](model/symbols/README.md) connects names to assembly evidence.
 
 <a name="save-treatment-history-and-check-the-clock"></a>
 
@@ -40,6 +44,8 @@ One **EVO LH40** reporting application revision **126** and bootloader revision 
 - [Build or edit the firmware from source](docs/custom-firmware.md#rebuild-a-reference-image) covers the stock rebuild, volume checks, and a small assembly example.
 
 ## GitHub Actions builds
+
+Check the [publication boundaries](docs/status.md#publication-boundaries) before dispatching workflows. A manual web run on main can deploy the site.
 
 - **LH40 History.** Pull requests that affect the app or its packaging build and test the x64 and ARM64 Windows packages before merge. [Windows workflow](.github/workflows/desktop-windows.yml) · [Build instructions](docs/laptop-history.md#build-the-windows-download)
 - **Firmware.** Successful builds on `main` attach `volume-settings.hex` and `SHA256SUMS`. [Firmware workflow](.github/workflows/firmware.yml) · [Tagged firmware release instructions](docs/custom-firmware.md#prepare-a-tagged-release)

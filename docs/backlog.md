@@ -1,14 +1,8 @@
 # Development backlog
 
-Start here to resume work. The [project review](roadmap.md) gives the evidence behind these tasks. Keep one repository with independent firmware, Update Tools, desktop and web builds.
+Start with [current status and active branches](status.md), then use the [offline checks](verification.md#start-offline). The [roadmap](roadmap.md) explains decisions and [review findings](roadmap.md#review-findings) link to reproductions. The groups below suggest a sequence. Unchecked work is proposed unless a linked issue or PR records a decision. Completion here refers to this branch.
 
-Pick one unchecked item, check the current branch and linked PRs for work already done, and reproduce the case before editing. When it passes, check the box and link the commit or PR with the test result. Keep any remaining live test separate. The list records proposals and grants no permission to flash a device, publish a release or change a production site.
-
-## Resume from GitHub
-
-- [PR #9](https://github.com/qayshp/theradome-hug-research/pull/9) on `docs/project-review` carries this checklist, the [owner guide review](https://github.com/qayshp/theradome-hug-research/commit/bf45128), [verification fixes](https://github.com/qayshp/theradome-hug-research/commit/4147cba) and [symbol catalogue](https://github.com/qayshp/theradome-hug-research/commit/66653cc). Use `main` once merged. The stock rebuild matched all 50,816 bytes and the volume build matched the [v1.0.0 release](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0). No flash was needed.
-- [PR #8](https://github.com/qayshp/theradome-hug-research/pull/8) on `history-web/google-drive-sync` contains the opt-in Drive prototype and its separate test guide. Check the PR before assuming the website includes it.
-- **For the desktop app**, fix the port selector and add the missing-port regression test. **For firmware research**, start with `python -B -m model.tools.symbols find 0x74EC` and trace how the two implementations differ. The typed decoder and AST are still proposals.
+Reproduce the issue on your target revision first. For tasks tracked on GitHub, update the linked issue or PR and point here only for local acceptance cases. For repository-only tasks, check the item and link its change or verification result here. Record outstanding device or account checks separately. The [verification fixes](https://github.com/qayshp/theradome-hug-research/commit/4147cba) and [symbol catalogue](https://github.com/qayshp/theradome-hug-research/commit/66653cc) explain the completed items below.
 
 ## 1. Reliability first
 
@@ -16,7 +10,7 @@ Pick one unchecked item, check the current branch and linked PRs for work alread
 - [ ] **Other verifiers.** Audit remaining entry points for assertions that can disappear under `-O`, `-OO` and `PYTHONOPTIMIZE=1`. Require explicit failures on invalid fixtures with and without optimization.
 - [ ] **Serial selection.** In [desktop History](../tools/lh40_desktop.py), require an explicit choice on first use and when the saved port disappears. Show descriptions and prefer the expected FTDI identifiers. Simulate COM7 disappearing while COM1 remains. Neither import nor clock sync should open COM1 automatically. Retain separate clock confirmation, revision checks and readback.
 - [ ] **Bundle identity.** Clear the [preparer](../tools/hug_update_desktop.py) result whenever any path changes. Show the output path, HEX and JAR digests, and whether the HEX matches a published release. Test changing each field after success, a pre-existing output and a structurally valid custom image.
-- [ ] **Fresh backups.** Read a new IndexedDB snapshot on [web export](../web/history/app.js). Refresh counts and charts across tabs, on return from sync and after backgrounding. With 120 rows in two tabs, add 121 in one and export all 121 in the other without reloading.
+- [ ] **Fresh backups.** Reproduce the [two-tab export issue](history-web.md#two-tab-backup-check). Read a new IndexedDB snapshot on [web export](../web/history/app.js). Refresh counts and charts across tabs, on return from sync and after backgrounding. With 120 rows in two tabs, add 121 in one and export all 121 in the other without reloading.
 
 ## 2. Archive integrity and charts
 
@@ -28,8 +22,9 @@ Pick one unchecked item, check the current branch and linked PRs for work alread
 
 ## 3. Drive testing and recovery
 
-- [ ] **Before merging [PR #8](https://github.com/qayshp/theradome-hug-research/pull/8), complete the [live MacBook check](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/docs/history-web.md#check-a-real-sync-before-merging).** Simulated sync passed. Real consent and storage remain pending. Use an approved empty test archive, preserve backups and stop on unexpected remote data. Overlapping synthetic records must converge on both machines, repeat with zero additions and remain available locally after disconnect. Record outcomes without identifiers.
-- [ ] **Resolve conflicts.** Show both conflicting records and allow export before an explicit decision. Persist the decision so interrupted sync, repeated sync and a third clean browser all converge. Retain both originals for recovery. [Drive issue #6](https://github.com/qayshp/theradome-hug-research/issues/6)
+[Issue #6](https://github.com/qayshp/theradome-hug-research/issues/6) owns the prototype scope. [Draft PR #8](https://github.com/qayshp/theradome-hug-research/pull/8) owns the implementation and current test record. Keep it in draft pending the [MacBook round trip](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/docs/history-web.md#check-a-real-sync-before-merging). The following are proposed follow-ups from the review.
+
+- [ ] **Resolve conflicts.** Show both conflicting records and allow export before an explicit decision. Persist the decision so interrupted sync, repeated sync and a third clean browser all converge. Retain both originals for recovery.
 - [ ] **Separate accounts and helmets.** Confirm the archive before the first upload and on account changes. Test two helmets with disjoint numbers, denial, expiry and reconnect. Keep Google optional, narrow access to `drive.appdata`, and keep tokens in memory.
 - [ ] **Plan broader use.** Separate testing and production Google projects, evaluate an isolated hostname and test CSV migration across origins and projects. Check consent, privacy and domain requirements before rollout. Measure requests and latency over hundreds of batches before choosing caching or compaction. [Drive review](roadmap.md)
 
@@ -51,15 +46,4 @@ Pick one unchecked item, check the current branch and linked PRs for work alread
 
 ## Offline checks
 
-Run the relevant tests from the repository root with normal Python and Node 24. The desktop smoke test needs Tk and Matplotlib. The [firmware workflow](../.github/workflows/firmware.yml) also exercises the assembler, C models and comparison build.
-
-```text
-python -B tools/check_doc_links.py
-python -B -m model.tools.symbols stats
-python -B -m unittest discover -s tests -p "test_*.py"
-python -B tests/desktop_smoke.py
-node tests/test_lh40_usb.js
-node --test tests/web-history/*.test.mjs
-```
-
-With gpasm available, run `python3 -B -m model.tools.symbols check` to reproduce the machine-readable index from both builds. The firmware workflow supplies a newly built HEX for the negative verifier test. Without it, the test uses a local structural fixture. Neither case opens a serial port.
+Use the [verification matrix](verification.md#start-offline) for prerequisites, commands and the distinction between synthetic and live tests. For firmware research, start with `python -B -m model.tools.symbols find 0x74EC` and compare both source locations before implementing the decoder.

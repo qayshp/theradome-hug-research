@@ -92,7 +92,7 @@ python -B -m unittest discover -s tests -p 'test_lh40_*.py'
 node tests/test_lh40_usb.js
 ```
 
-On a desktop with Tk and Matplotlib, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and a simulated helmet. It checks that importing generates the chart and that declining the separate clock confirmation sends no sync request.
+On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and a simulated helmet. It checks that importing generates the chart and that declining the separate clock confirmation sends no sync request. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
 
 The Windows Start menu launch was verified with the existing archive. A Linux ARM64 test used a simulated serial port with the original HUG JAR and Java 8. It verified import through capture, CSV and chart generation, plus a separate clock sync through two advancing readbacks.
 
@@ -101,6 +101,8 @@ In a command-line test on the physical LH40, the tool read the clock and treatme
 A separate command-line run verified `sync-clock`. The helmet was about 11 seconds ahead, acknowledged the write with `Date Set`, and then returned two readings that advanced by two seconds and matched the laptop’s displayed second. [Clock protocol and earlier hardware check](verification.md#live-evo-lh40-tests)
 
 ### Live Windows app tests
+
+These observations refer to the source launcher before packaging. The [release and verification record](status.md#evidence-by-component) separates them from the later ZIP tests.
 
 On November 28, 2026, both tests ran from the LH40 History Start menu shortcut on Windows ARM64 with an EVO LH40 at application revision 126 and bootloader revision 6 on COM7.
 

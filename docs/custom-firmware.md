@@ -87,7 +87,7 @@ The stock image remains available for an application-level reinstall if the helm
 
 ## Rebuild a reference image
 
-For a source build, use Python 3 and gputils in Linux or WSL. The reference tests used `gpasm` 1.4.0. From the repository root, run the stock check first.
+For a source build, use Python 3.10+ and gputils in Linux or WSL. The reference tests used `gpasm` 1.4.0. From the repository root, run the stock check first.
 
 Run all firmware checks with Python assertions enabled. Avoid `-O` and `-OO` and unset `PYTHONOPTIMIZE`. A printed case count can survive skipped checks. [Verification caveat](volume-settings.md#offline-build-and-test)
 
@@ -122,6 +122,8 @@ python3 -B model/tools/rebuild.py diff "$build_dir/custom.hex"
 The expected difference in this example is a single byte at `0xDED8`. The packer requires the original populated address map. Review the instruction and address differences for your edit and test the changed behavior separately. The hardware results above cover the specified volume image. [Example packer](../model/experiments/requested-volume/README.md) · [Annotated formatter](../model/rebuild.asm#L22490)
 
 ## Prepare a tagged release
+
+This is a publication workflow for an authorized maintainer. For local verification, stop after the build checks. A tag can create a release draft. Verify the intended commit, [symbol index](../model/symbols/README.md#extend-and-verify), output digest and hardware evidence before starting.
 
 From a checkout at the commit you intend to release, push one new `lh40-volume-v*` tag. Use a commit that includes the tag workflow. For example, for version `1.0.1` run the following commands.
 
