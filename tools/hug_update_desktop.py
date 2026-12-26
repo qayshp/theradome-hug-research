@@ -7,11 +7,12 @@ from tkinter import filedialog, font, ttk
 import webbrowser
 from zipfile import BadZipFile
 
-from prepare_hug_update import APPLICATION_START, prepare_file
+from prepare_hug_update import APPLICATION_START, describe_image, prepare_file
 
 
 APP_NAME = "HUG Bundle Preparer"
 HUG_DOWNLOAD = "https://apps.theradome.com/downloads/HugApplication.exe"
+PROMPT = "Select the original HUG launcher, firmware HEX, and a new JAR path."
 
 
 def installed_hug_launcher():
@@ -34,10 +35,10 @@ class BundlePreparerApp:
         self.launcher = tk.StringVar(root, value=installed_hug_launcher())
         self.firmware = tk.StringVar(root)
         self.output = tk.StringVar(root)
-        self.status = tk.StringVar(root, value="Select the original HUG launcher, firmware HEX, and a new JAR path.")
+        self.status = tk.StringVar(root, value=PROMPT)
 
         root.title(APP_NAME)
-        root.minsize(590, 335)
+        root.minsize(590, 405)
         family = font.nametofont("TkDefaultFont", root=root).actual("family")
         ttk.Style(root).configure("Heading.TLabel", font=(family, 20, "bold"))
         page = ttk.Frame(root, padding=(22, 18))
@@ -55,6 +56,7 @@ class BundlePreparerApp:
             ("Save prepared JAR", self.output, self.choose_output),
         )
         for row, (label, value, browse) in enumerate(fields, start=2):
+            value.trace_add("write", lambda *_: self.status.set(PROMPT))
             ttk.Label(page, text=label).grid(row=row, column=0, sticky="w", pady=5, padx=(0, 12))
             ttk.Entry(page, textvariable=value).grid(row=row, column=1, sticky="ew", padx=(0, 8))
             ttk.Button(page, text="Browse…", command=browse).grid(row=row, column=2, sticky="e")
@@ -96,13 +98,14 @@ class BundlePreparerApp:
     def prepare(self):
         values = tuple(value.get().strip() for value in (self.launcher, self.firmware, self.output))
         if not all(values):
-            self.status.set("Choose the original HUG launcher, firmware HEX, and a new JAR path.")
+            self.status.set(PROMPT)
             return
         self.status.set("Preparing the HUG bundle…")
         self.root.update_idletasks()
         try:
             launcher, firmware, output = (Path(value).expanduser() for value in values)
-            end, firmware_hash, _ = prepare_file(launcher, firmware, output)
+            output = output.absolute()
+            end, firmware_hash, bundle_hash = prepare_file(launcher, firmware, output)
         except FileExistsError:
             self.status.set("That JAR already exists. Choose a new output filename.")
         except (BadZipFile, KeyError, OSError, RuntimeError, ValueError) as error:
@@ -110,8 +113,10 @@ class BundlePreparerApp:
         else:
             self.status.set(
                 f"Prepared {output}\n"
+                f"{describe_image(firmware_hash)}\n"
                 f"Application records 0x{APPLICATION_START:04X} through 0x{end - 1:04X}\n"
-                f"Input HEX SHA-256 {firmware_hash}"
+                f"Input HEX SHA-256 {firmware_hash}\n"
+                f"JAR SHA-256 {bundle_hash}"
             )
 
 

@@ -14,6 +14,7 @@ from verify_packages import FIRMWARE, WINDOWS_LAUNCHER, members, verify_digest
 APPLICATION_START = 0x1900
 STOCK_END = 0xDF80  # Exclusive
 TESTED_END = 0xE040  # Exclusive, including Intel HEX row padding
+VOLUME_V1_SHA256 = "f8b3a0e4828560ea2ca38e48c1a8ebf2de6105dc551f8d9a9d3378a58bf03396"
 ROW_SIZE = 64
 RESOURCE = "myTheradome.hex"
 MANIFEST = "META-INF/MANIFEST.MF"
@@ -104,6 +105,13 @@ def prepare_file(launcher, hex_path, output):
     return end, hashlib.sha256(firmware).hexdigest(), hashlib.sha256(bundle).hexdigest()
 
 
+def describe_image(firmware_hash):
+    """Identify the tested release independently of its filename and row count."""
+    if firmware_hash == VOLUME_V1_SHA256:
+        return "HEX matches the tested LH40 volume fix v1.0.0."
+    return "HEX differs from the tested LH40 volume fix v1.0.0."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("launcher", type=Path, help="the original installed HugUpgrade.exe")
@@ -118,6 +126,7 @@ def main():
         parser.exit(1, f"Bundle preparation failed: {error}\n")
     print(f"Application records: 0x{APPLICATION_START:04X} through 0x{end - 1:04X}")
     print(f"Input HEX SHA-256: {firmware_hash}")
+    print(describe_image(firmware_hash))
     print(f"Prepared {args.output} (JAR SHA-256 {bundle_hash})")
 
 
