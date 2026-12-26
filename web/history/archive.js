@@ -74,6 +74,10 @@ function indexRows(rows) {
   return indexed;
 }
 
+export function sameTreatment(left, right) {
+  return columns.every(column => left[column] === right[column]);
+}
+
 export function mergeHistory(history, capture, {source = "usb"} = {}) {
   const table = indexRows(history);
   const incoming = indexRows(capture);
@@ -81,7 +85,7 @@ export function mergeHistory(history, capture, {source = "usb"} = {}) {
   for (const [number, row] of incoming) {
     const existing = table.get(number);
     if (existing) {
-      if (columns.some(column => existing[column] !== row[column])) {
+      if (!sameTreatment(existing, row)) {
         throw new Error(`Treatment ${number} conflicts with this archive. Check the helmet and counter.`);
       }
       overlap += 1;
@@ -95,13 +99,17 @@ export function mergeHistory(history, capture, {source = "usb"} = {}) {
     throw new Error("The treatment counter may have reset, or this archive belongs to another helmet.");
   }
   const rows = [...table.values()].sort((a, b) => a.session_number - b.session_number);
+  return {rows, addedCount: incoming.size - overlap, gaps: missingRanges(rows)};
+}
+
+export function missingRanges(rows) {
   const gaps = [];
   let previous = 0;
   for (const {session_number: number} of rows) {
     if (number > previous + 1) gaps.push([previous + 1, number - 1]);
     previous = number;
   }
-  return {rows, addedCount: incoming.size - overlap, gaps};
+  return gaps;
 }
 
 // A single readwrite transaction serializes imports even across open tabs. Only

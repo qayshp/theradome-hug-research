@@ -41,6 +41,7 @@ button:disabled { opacity: .48; cursor: default; }
 #csv-status:empty { margin: 0; }
 .archive-head, .archive-foot, #pages { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
 .archive-head p { margin: .2rem 0 0; }
+#gaps { color: #924124; font-size: .9rem; }
 .scroll { margin-top: 1.5rem; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
 td, th { text-align: right; padding: .65rem .6rem; border-bottom: 1px solid #dfebe8; }

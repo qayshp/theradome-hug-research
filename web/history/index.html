@@ -28,7 +28,8 @@
       <section class="panel archive" aria-labelledby="archive-title">
         <div class="archive-head">
           <div><h2 id="archive-title">Local archive</h2>
-            <p id="summary">Loading saved treatments…</p></div>
+            <p id="summary">Loading saved treatments…</p>
+            <p id="gaps" hidden></p></div>
           <div class="archive-actions">
             <button type="button" class="secondary" id="import-csv" aria-describedby="csv-help" disabled>Import CSV</button>
             <input type="file" id="csv-file" accept=".csv,text/csv" aria-label="Treatment history CSV" hidden>
@@ -51,10 +52,10 @@
       </section>
       <section class="panel connect" aria-labelledby="import-title">
         <h2 id="import-title">Import from USB</h2>
-        <p>Read up to 50 completed treatments from an EVO LH40 running revision 126.6. Connect the charged helmet with a USB data cable and keep it off your head. Close HUG and other apps using the port.</p>
+        <p>Read up to 50 completed treatments from an EVO LH40 running revision 126.6. Keep the charged helmet off your head and pointed away from eyes. Use a USB data cable and close other apps using the port. <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/usb-setup.md">USB setup and drivers</a></p>
         <label for="login">Helmet login</label>
         <input type="password" id="login" name="helmet-login" autocomplete="current-password" spellcheck="false" autocapitalize="none" aria-describedby="login-help">
-        <small id="login-help">Enter the four characters for a new USB session. <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md#where-the-login-comes-from">About the helmet login</a></small>
+        <small id="login-help">Enter the four characters for a new USB session. Don’t have the login? <a href="https://github.com/qayshp/theradome-hug-research/blob/main/docs/history-web.md#where-the-login-comes-from">Use the desktop app and import its CSV.</a></small>
         <button type="button" id="connect" disabled>Connect and import</button>
         <button type="button" id="cancel" class="secondary" hidden>Cancel import</button>
         <p role="status" id="status">Checking USB support…</p>

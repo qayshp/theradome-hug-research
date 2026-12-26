@@ -10,7 +10,9 @@ History Web keeps an LH40 treatment archive in your browser profile on this devi
 
 Use files from the same helmet in each archive. The CSV has no device identifier. History Web preserves the helmet’s finish times, reported weekdays and measurements, and sorts by treatment number.
 
-**Back up your archive.** If you imported in another tab, reload this page first. Check the record count and newest treatment, then choose **Export CSV**. The download includes all rows loaded in this tab, even when a chart shows a shorter range. An older tab can omit newer imports. Keep a copy outside the browser before clearing site data or changing browsers.
+**Back up your archive.** Wait for imports to finish, check the count and newest treatment, then choose **Export CSV**. Check the downloaded file before clearing site data or changing browsers. The chart range and table page never limit the CSV. In the older [December 1 site build](https://github.com/qayshp/theradome-hug-research/tree/63d0a24), reload first if another tab imported records.
+
+The updated source shows the latest treatment number and up to five missing ranges, even after a reload. For example, 50 saved rows ending at #53 can mean #1–3 are missing. You can fill gaps with an older CSV from the same helmet.
 
 ## Read the charts
 
@@ -22,7 +24,7 @@ After importing records, select **Charts** at the top of the page. The activity 
 
 **Battery voltage** plots the reading at the end of each treatment. Select a point or use **Inspect treatment** to see the reading and helmet time. A rise of at least 0.25 V between consecutive treatments is marked as a likely charge. A rise of 0.08–0.24 V is marked as a possible top-up. These cutoffs describe patterns in the original LH40 data. Missing treatment numbers and implausible single-cell readings break the plotted line and charge intervals. [Original battery analysis](treatment-analysis.md#battery-voltage-and-likely-charges)
 
-**Between likely charges** shows the median and observed range of complete intervals, along with how many contain possible top-ups. **Estimate at the last treatment** compares completed intervals with no marked top-ups at the same treatment count and within 0.12 V of the latest reading. At least three matches are needed before the app shows a range. The range describes how many more completed treatments preceded a likely recharge in those past runs. The log contains no direct measurements of charging events, current battery level, or idle drain.
+**Between likely charges** shows the median and observed range of complete intervals, along with how many contain possible top-ups. **Estimate at the last treatment** needs a continuous run since a likely charge, with usable readings and no possible top-up. It looks for at least three completed intervals without top-ups at the same treatment count and within 0.12 V of the latest reading. The range describes how many more completed treatments preceded a likely recharge in those past runs. The log contains no direct measurements of charging events, current battery level, or idle drain.
 
 **Data freshness** shows the helmet time at the latest saved voltage reading and the computer time at the last successful USB import. The elapsed time tells you how old the import is. It cannot account for use or charging since the last recorded finish. Import timestamps are saved starting with this version.
 
@@ -49,7 +51,9 @@ History Web uses Web Serial directly. Opening stock HUG to establish a session f
 
 ## Where your data is stored
 
-History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display, count, and import time, replacing the previous capture. The charts are calculated from the local archive when the page loads and after imports. **Export CSV** downloads the rows currently loaded in this tab. Reload first if another tab imported records. **Download latest raw USB log** downloads the last USB display separately. [Archive logic](../web/history/archive.js)
+History Web reads a selected CSV locally and saves its treatment rows in the browser’s IndexedDB database. A successful USB import also saves the latest raw treatment display, count, and import time, replacing the previous capture. **Download latest raw USB log** downloads that display separately. [Archive logic](../web/history/archive.js)
+
+In the updated source, **Export CSV** reads the saved rows again for each download. If the read fails, the page reports an error and skips the download. Tabs in the same profile send a local refresh signal after imports without including any records. The page also checks for changes when you return to it.
 
 The archive belongs to the browser profile on this device and the site origin (`https://qayshp.github.io`). Pages on that same origin share the browser’s storage boundary. The archive persists across reloads in the same profile. Export a CSV backup before clearing site data or switching devices or profiles. Private browsing can discard the archive when the session ends. [How browsers store site data](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
@@ -75,7 +79,9 @@ session_number,finished_at_helmet_local,helmet_weekday,battery_voltage_v,tempera
 2,2024-02-02 13:15:00,FRI,3.85,23.20,10.48
 ```
 
-Import the first file in A. Open B and confirm one treatment. Import the second file in A. Export from B before and after a reload. On the reviewed version the first export omits row 2 and the second includes it. A fix should make both exports contain exactly two treatments. [Export handler](../web/history/app.js#L144)
+Import the first file in A. Open B and confirm one treatment. Import the second file in A. Export from B before and after a reload. Both downloads should contain exactly two treatments. The December 1 build omitted row 2 on the first export. [Export handler](../web/history/app.js)
+
+For an automated check, run `node tests/web-history/backup-browser.mjs` with Node 24, Playwright and installed Edge and Chrome. Set `PLAYWRIGHT_MODULE` to an external Playwright or playwright-core package path if necessary. Set `BROWSER_CHANNELS` to `chrome` or `msedge` to test one browser. The [test](../tests/web-history/backup-browser.mjs) uses isolated profiles, intercepts requests locally and checks 120 → 121 rows, a write without tab notification, gap repair, estimate explanations and a failed storage read.
 
 ### Automated tests and earlier results
 
