@@ -5,17 +5,19 @@ You can save and chart treatment history with the helmet’s existing firmware. 
 | I want to… | Start here | What I need |
 |---|---|---|
 | View charts or import a CSV | [Open History Web](https://qayshp.github.io/theradome-hug-research/) | A browser and a CSV. No helmet connection needed. |
-| Read treatments directly in a browser | [Web USB instructions](docs/history-web.md#first-usb-import) | A browser with Web Serial, a data cable and the helmet login. |
-| Archive raw USB replies or set the clock | [LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) | The desktop app and [Theradome’s HUG installation](docs/laptop-history.md#windows-download). |
+| Read treatments directly in a browser | [Browser USB instructions](docs/history-web.md#first-usb-import) | Desktop Chrome or Edge with Web Serial, a data cable and the helmet login. Physical browser import still needs verification. |
+| Import without typing the helmet login, archive raw replies or set the clock | [LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) | The desktop app and [Theradome’s HUG installation](docs/laptop-history.md#windows-download). |
 | Evaluate the volume fix | [Compatibility and installation guide](docs/custom-firmware.md) | A matching helmet, the verified HEX, a bundle preparer and HUG. Read the recovery limits first. |
 
-For any USB connection, start with [USB setup and FTDI driver downloads](docs/usb-setup.md).
+**First time on Windows?** [Set up USB](docs/usb-setup.md#windows), then [import with the desktop app](docs/laptop-history.md#use-the-desktop-app). The helmet retains the latest 50 completed treatments. Keep the same archive folder for future imports. To view the charts on another computer, [copy and import just the CSV](docs/history-web.md#import-an-existing-treatment-csv).
+
+For other platforms see [macOS and Linux USB setup](docs/usb-setup.md). For build and download differences see [project status](docs/status.md).
 
 ## Continue development
 
 1. Read [contributor guidance for people and agents](AGENTS.md) and [current status](docs/status.md) to choose the right revision. The published site, desktop release and open branches can differ.
 2. Follow the [offline checks for your task](docs/verification.md#start-offline). No helmet or vendor software is needed for the baseline.
-3. Use the [backlog](docs/backlog.md) for open work and acceptance criteria. The [roadmap](docs/roadmap.md) explains design choices and [firmware symbols](model/symbols/README.md) connects names to assembly evidence.
+3. Choose a [roadmap direction](docs/roadmap.md) and use the [backlog](docs/backlog.md) for open work and acceptance criteria. The [firmware symbol catalogue](model/symbols/README.md) connects names to assembly evidence.
 
 <a name="save-treatment-history-and-check-the-clock"></a>
 
@@ -28,7 +30,7 @@ In **History Web**, import your desktop `treatments.csv` or read completed treat
 **LH40 History for desktop** saves raw USB replies locally and updates a CSV and chart. **Sync clock** asks for separate confirmation. The Windows download includes Python.
 
 - [Download LH40 History for Windows](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) for x64 or ARM64.
-- [Set up HUG and use the app](docs/laptop-history.md#windows-download) with the Windows download, or use the source and command-line instructions in the same guide.
+- [Set up HUG](docs/laptop-history.md#windows-download) and [use the app](docs/laptop-history.md#use-the-desktop-app). **Verify the selected USB port before each use.** Windows v1.0.0 can substitute another port if the saved one disappears.
 
 <a name="build-flash-and-return-to-normal-use"></a>
 
@@ -40,6 +42,7 @@ One **EVO LH40** reporting application revision **126** and bootloader revision 
 
 - [Download the tested volume fix](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0) with its HEX and checksum.
 - [Install the volume fix on Windows](docs/custom-firmware.md) covers the model check, HUG preparation, and verification after updating.
+- [Get the Windows bundle preparer](docs/custom-firmware.md#portable-windows-preparer) from a recent Actions run with a GitHub sign-in, or use the [Python preparer](docs/custom-firmware.md#command-line-preparer). Both create a local JAR. Running it is a separate step.
 - [Recover after a successful transfer](docs/board-test-recovery.md#recover-after-a-successful-transfer) covers calibration prompts and what to do if the helmet stays in Board Test.
 - [Build or edit the firmware from source](docs/custom-firmware.md#rebuild-a-reference-image) covers the stock rebuild, volume checks, and a small assembly example.
 
