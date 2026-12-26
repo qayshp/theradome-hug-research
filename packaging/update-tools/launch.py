@@ -44,7 +44,6 @@ def self_test():
         folder = Path(directory)
         launcher_path = folder / "HugUpgrade.exe"
         firmware_path = folder / "test-firmware.hex"
-        output = folder / "test-bundle.jar"
         launcher_path.write_bytes(launcher)
         firmware_path.write_bytes(firmware)
 
@@ -54,16 +53,32 @@ def self_test():
             app = BundlePreparerApp(root)
             app.launcher.set(str(launcher_path))
             app.firmware.set(str(firmware_path))
-            app.output.set(str(output))
             root.update_idletasks()
             with (
                 patch.object(updater, "WINDOWS_LAUNCHER", hashlib.sha256(launcher).hexdigest()),
                 patch.object(updater, "FIRMWARE", hashlib.sha256(original[updater.RESOURCE]).hexdigest()),
                 patch.object(updater, "VENDOR_MEMBER_COUNT", len(original)),
             ):
+                for index, field in enumerate((app.launcher, app.firmware, app.output)):
+                    output = folder / f"test-bundle-{index}.jar"
+                    app.output.set(str(output))
+                    app.prepare_button.invoke()
+                    result = app.status.get()
+                    details = (
+                        f"Prepared {output.absolute()}", "HEX differs",
+                        hashlib.sha256(firmware).hexdigest(),
+                        hashlib.sha256(output.read_bytes()).hexdigest(),
+                    )
+                    if not all(detail in result for detail in details):
+                        raise RuntimeError(f"Incorrect bundle details: {result}")
+                    original_path = field.get()
+                    field.set(original_path + ".changed")
+                    if "Prepared" in app.status.get() or "SHA-256" in app.status.get():
+                        raise RuntimeError("Editing a path left stale preparation details")
+                    field.set(original_path)
                 app.prepare_button.invoke()
-            if not app.status.get().startswith("Prepared"):
-                raise RuntimeError(f"The bundled app could not prepare the fixture: {app.status.get()}")
+                if "already exists" not in app.status.get():
+                    raise RuntimeError("The preparer did not refuse an existing output")
         finally:
             root.destroy()
 

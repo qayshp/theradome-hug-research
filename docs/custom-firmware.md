@@ -38,9 +38,11 @@ Find the folder containing the installed **`HugUpgrade.exe`** and its adjacent *
 
 1. Sign in to GitHub, open a successful **Firmware Update Tools** run on `main` or a manual run, and download the **hug-bundle-preparer-windows-x64** or **hug-bundle-preparer-windows-arm64** artifact under **Artifacts**. Choose the build that matches your Windows system type. [Workflow runs](https://github.com/qayshp/theradome-hug-research/actions/workflows/update-tools.yml) · [Download help](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 2. Extract the Actions download. In File Explorer, choose **Extract All** on the portable ZIP inside it, then open **HUG Bundle Preparer.exe**. The app includes Python and has a link to Theradome’s separate HUG installer.
-3. Select the installed **HugUpgrade.exe**, the downloaded HEX, and the path to a new `.jar` file such as `HugLocal.jar`. Prepare the bundle. Match the filename in the success message to the file you intend to open and check the **Input HEX SHA-256** against the [tested digest](#download-and-verify-the-hex).
+3. Select the installed **HugUpgrade.exe**, the downloaded HEX, and the path to a new `.jar` file such as `HugLocal.jar`. Choose **Prepare bundle**. Match the output path to the file you intend to open and compare **Input HEX SHA-256** with the [tested digest](volume-settings.md#button-requested-count-follow-up). The JAR checksum identifies a different file.
 
-**If you change any field, prepare again with a fresh output name.** The last success message and digest can remain visible after you edit the paths. A structurally valid custom HEX can also pass preparation. Only a matching HEX digest identifies the tested release. Stop if preparation failed or you cannot match the output to the selected input.
+**If you change any field, prepare again with a fresh output name.** Older builds can leave the previous result visible. The updated source clears it on edits, shows both checksums and compares the HEX with v1.0.0. A structurally valid custom HEX can still pass preparation. Stop if you cannot match the output to the intended input.
+
+The preparer only creates a file. [Launching the prepared JAR](#flash-from-the-prepared-hug-bundle) still requires HUG’s Java runtime and a console to check the loader response.
 
 ### Command-line preparer
 
@@ -57,7 +59,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Preparation failed. Stop here.' }
 
 Continue only after a fresh **Prepared** message for the intended file and a matching input HEX digest. Never substitute a JAR left over from a previous attempt.
 
-Run the **Firmware Update Tools** workflow manually in GitHub Actions to verify bundle preparation. It checks the SHA-256 of Theradome’s installer and the published `lh40-volume-v1.0.0` HEX against pinned values before preparing a temporary JAR on the runner. [Update Tools workflow](../.github/workflows/update-tools.yml)
+**Optional maintainer check.** A manual [Firmware Update Tools workflow](../.github/workflows/update-tools.yml) run checks the SHA-256 of Theradome’s installer and the published `lh40-volume-v1.0.0` HEX against pinned values before preparing a temporary JAR on the runner.
 
 ## Flash from the prepared HUG bundle
 

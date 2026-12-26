@@ -151,13 +151,18 @@ def merge_history(history: Iterable[Treatment], capture: Iterable[Treatment]) ->
         raise ArchiveError("The capture has no matching records and the counter may have reset.")
     combined = archived | incoming
     rows = tuple(combined[number] for number in sorted(combined))
+    return MergeResult(rows, len(new_numbers), missing_ranges(rows))
+
+
+def missing_ranges(rows: Iterable[Treatment]) -> tuple[tuple[int, int], ...]:
+    """Return inclusive gaps in a validated archive ordered by treatment number."""
     gaps = []
     previous = 0
     for row in rows:
         if row.session_number > previous + 1:
             gaps.append((previous + 1, row.session_number - 1))
         previous = row.session_number
-    return MergeResult(rows, len(new_numbers), tuple(gaps))
+    return tuple(gaps)
 
 
 def serialize_history(rows: Iterable[Treatment]) -> str:

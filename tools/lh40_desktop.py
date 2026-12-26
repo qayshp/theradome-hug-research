@@ -14,7 +14,7 @@ from threading import Thread
 import tkinter as tk
 from tkinter import filedialog, font, messagebox, ttk
 
-from lh40_archive import load_history
+from lh40_archive import load_history, missing_ranges
 from lh40_history import CHART_NAME, CSV_NAME, archive_directory, external_program_environment, port_name, run_operation
 
 
@@ -128,15 +128,16 @@ class DesktopApp:
             settings_error = ""
 
         self.port = tk.StringVar(value=self.settings.port)
+        self.port_hint = tk.StringVar()
         self.archive_text = tk.StringVar()
         self.latest_text = tk.StringVar()
         self.status = tk.StringVar(value=settings_error)
         self.build()
+        self.port.trace_add("write", self.update_port_controls)
         self.refresh_ports()
         self.refresh_archive()
-        if not self.status.get():
-            self.status.set("Ready to import." if self.settings.hug else
-                            "Choose your HUG installation in Settings to connect over USB.")
+        if not self.status.get() and not self.settings.hug:
+            self.status.set("Choose your HUG installation in Settings to connect over USB.")
 
     def build(self):
         root = self.root
@@ -166,11 +167,13 @@ class DesktopApp:
         self.port_box.grid(row=0, column=1, sticky="ew")
         self.refresh_button = ttk.Button(connection, text="Refresh", command=self.refresh_ports)
         self.refresh_button.grid(row=0, column=2, padx=(8, 0))
+        ttk.Label(connection, textvariable=self.port_hint, wraplength=490).grid(
+            row=1, column=0, columnspan=3, sticky="w", pady=(5, 0))
 
         archive = ttk.Labelframe(page, text="Treatment archive", padding=(14, 10))
         archive.grid(row=2, column=0, sticky="ew")
         ttk.Label(archive, textvariable=self.archive_text, style="Archive.TLabel").grid(row=0, column=0, sticky="w")
-        ttk.Label(archive, textvariable=self.latest_text).grid(row=1, column=0, sticky="w", pady=(2, 10))
+        ttk.Label(archive, textvariable=self.latest_text, wraplength=450).grid(row=1, column=0, sticky="w", pady=(2, 10))
         actions = ttk.Frame(archive)
         actions.grid(row=2, column=0, sticky="w")
         self.import_button = ttk.Button(actions, text="Import treatments", command=self.import_treatments,
@@ -199,11 +202,24 @@ class DesktopApp:
         try:
             choices = available_ports()
         except OSError as error:
-            self.status.set(f"Could not list USB ports. {error}")
+            self.port_box.configure(values=())
+            self.port.set("")
+            self.port_hint.set(f"Could not list USB ports. {error} Refresh or type the helmet’s port.")
             return
         self.port_box.configure(values=choices)
-        if choices and (not self.port.get() or (self.port.get() not in choices and len(choices) == 1)):
-            self.port.set(choices[0])
+        if self.port.get() and self.port.get() not in choices:
+            self.port.set("")
+            self.port_hint.set("The previous port is missing. Refresh or select the helmet’s port again.")
+        else:
+            self.update_port_controls()
+
+    def update_port_controls(self, *_):
+        selected = bool(self.port.get().strip())
+        self.port_hint.set("Check that this port belongs to your helmet before importing or syncing."
+                           if selected else "Select or type the helmet’s USB port. Refresh after connecting.")
+        state = "!disabled" if selected and not self.busy else "disabled"
+        self.import_button.state([state])
+        self.sync_button.state([state])
 
     def refresh_archive(self):
         archive = Path(self.settings.archive).expanduser()
@@ -216,8 +232,15 @@ class DesktopApp:
         else:
             count = len(rows)
             self.archive_text.set(f"{count} treatment{'s' if count != 1 else ''} archived")
-            self.latest_text.set(f"Last completed {rows[-1].finished_at_helmet_local:%b %d, %Y at %H:%M}"
-                                 if rows else "Import treatments to start your archive.")
+            latest = (f"Latest #{rows[-1].session_number} · {rows[-1].finished_at_helmet_local:%b %d, %Y at %H:%M} (helmet time)"
+                      if rows else "Import treatments to start your archive.")
+            gaps = missing_ranges(rows)
+            if gaps:
+                ranges = ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in gaps[:5])
+                latest += f"\nMissing treatment numbers: {ranges}"
+                if len(gaps) > 5:
+                    latest += f" and {len(gaps) - 5} more"
+            self.latest_text.set(latest)
         self.chart_button.state(["!disabled" if (archive / CHART_NAME).is_file() else "disabled"])
 
     def edit_settings(self):
@@ -337,8 +360,9 @@ class DesktopApp:
     def set_busy(self, busy):
         self.busy = busy
         state = "disabled" if busy else "!disabled"
-        for control in (self.import_button, self.sync_button, self.settings_button, self.refresh_button, self.port_box):
+        for control in (self.settings_button, self.refresh_button, self.port_box):
             control.state([state])
+        self.update_port_controls()
         if busy:
             self.chart_button.state(["disabled"])
             self.activity.grid()
@@ -369,7 +393,7 @@ class DesktopApp:
                     count = payload.added_count
                     self.status.set(f"Imported {count} new treatment{'s' if count != 1 else ''}. Chart updated.")
                 else:
-                    self.status.set("Archive is up to date. Chart updated.")
+                    self.status.set("No new treatments in this import. Chart updated.")
                 return
         self.root.after(50, self.poll_operation)
 

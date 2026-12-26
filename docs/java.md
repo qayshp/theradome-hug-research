@@ -45,6 +45,8 @@ Each `/* [EDITORIAL REDACTION] … */` comment marks the exact position of an ex
 | [SMTPConfig.java](../java/com/screens/SMTPConfig.java#L36) | The sending account address and its SMTP password, each marked separately. The account address also served as the support form’s recipient. |
 | [Communication.java](../java/SerialCommunication/Communication.java#L471) | The byte-array initializer containing the helmet login credential. The surrounding method shows how HUG sends the request, checks the reply, and returns success or failure. |
 
+The archived Windows and Mac builds of HUG use the same fixed USB login for both the EVO LH40 and PRO LH80 selections. We omitted the value from this listing because it grants access to Board Test on compatible helmets. [One EVO LH40 accepted the login on COM7](usb-clock-details.md#what-the-com7-sessions-showed). Whether other models or revisions accept it remains unverified.
+
 The first public revision used quoted placeholder strings for the mail fields and showed the login method as a stub that always returned `false`. Those were publication edits. This transcription preserves the original decompiler output around each omission, including both login outcomes. A line-by-line comparison found no other differences across the 22 Java listings apart from line endings. The firmware HEX and binary are preserved byte for byte and are outside the scope of these Java redactions.
 
 ## Reproducing the static inspection

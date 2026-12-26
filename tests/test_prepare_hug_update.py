@@ -52,6 +52,13 @@ class ImageValidationTests(unittest.TestCase):
     def test_stock_archive_has_the_expected_end_address(self):
         self.assertEqual(updater.validate_image(self.stock), 0xDF80)
 
+    def test_only_an_exact_digest_match_identifies_the_tested_volume_release(self):
+        # Published v1.0.0 SHA256SUMS, independent of any future local builds.
+        digest = "f8b3a0e4828560ea2ca38e48c1a8ebf2de6105dc551f8d9a9d3378a58bf03396"
+        self.assertIn("matches the tested LH40 volume fix v1.0.0", updater.describe_image(digest))
+        changed = digest[:-1] + ("1" if digest[-1] == "0" else "0")
+        self.assertIn("differs", updater.describe_image(changed))
+
     def test_invalid_stock_records_are_rejected(self):
         rows = self.stock.splitlines(keepends=True)
         first = rows[0]

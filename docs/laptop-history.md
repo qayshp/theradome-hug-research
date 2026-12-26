@@ -9,7 +9,7 @@ LH40 History reads the helmet’s treatment log into a local CSV and redraws the
 1. Download the LH40 History Windows ZIP. Choose **x64** for a 64-bit Intel or AMD PC or **ARM64** for Windows 11 on Arm. **Settings > System > About** shows your system type. [LH40 History for Windows release](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0)
 2. In File Explorer, use **Extract All** and open `LH40 History.exe` inside the extracted folder. Keep the whole folder together. The ZIP includes Python, the charting library and a `START HERE.txt` guide.
 3. For USB, install Theradome’s original Windows HUG package if needed. Its Java runtime is included with HUG. LH40 History checks its standard install locations, including `C:\Program Files (x86)\HugApplication`. For a custom installation, use **Settings > Original HUG folder > Browse** and select the folder containing `HugUpgrade.exe` and `jre\bin\jjs.exe`. Close HUG before importing. [Windows HUG download](https://apps.theradome.com/downloads/HugApplication.exe) · [Installer fingerprint](discovery.md)
-4. Connect the helmet with a USB data cable and choose its COM number. If Device Manager shows Code 28 or no **USB Serial Port**, follow the driver guide for Windows x64 or ARM64. [Windows USB setup and driver downloads](usb-setup.md#windows)
+4. Continue to [Use the desktop app](#use-the-desktop-app). If Device Manager shows Code 28 or no **USB Serial Port**, see [Windows USB setup and driver downloads](usb-setup.md#windows).
 
 ### Run from source
 
@@ -18,16 +18,18 @@ Use Python 3.10 or newer with Tk and install Matplotlib once with `python -m pip
 - **Windows.** Open `Open LH40 History.pyw` from File Explorer using the `pythonw.exe` from your Python installation or environment. Configure HUG and the COM port as described above.
 - **macOS and Linux.** Run `python3 tools/lh40_desktop.py`. In **Settings**, choose `Resources/myapp.jar` from the original Mac HUG archive and choose `bin/jjs` from a Java 8 JDK if it is outside your PATH. Select the serial port provided by the operating system’s FTDI driver. The archived HUG library has Intel-only macOS serial code. An Apple silicon Mac would need an Intel Java runtime under Rosetta where available. Physical USB testing has been done on Windows. [macOS USB setup](usb-setup.md#macos) · [Linux USB setup](usb-setup.md#linux) · [Mac HUG download](https://apps.theradome.com/downloads/HugApplication-V200.zip) · [Java 8 jjs](https://docs.oracle.com/javase/8/docs/technotes/tools/unix/jjs.html) · [Apple’s Rosetta notes](https://support.apple.com/en-us/102527)
 
-In **Settings**, choose the folder that already contains `treatments.csv` to continue an existing archive. The CSV, chart, and raw captures stay in that folder.
+### Use the desktop app
+
+**Before the first import**, check **Settings → Archive folder**. To continue an existing archive, choose the folder containing `treatments.csv`. The Windows default is `%LOCALAPPDATA%\Theradome\LH40-history`. Keep one folder per helmet, outside the repository. It contains private records, the chart and raw captures.
 
 To bring this history into a browser, choose **Local archive → Import CSV** in History Web and open the same `treatments.csv`. For a different computer, copy the CSV there first. [Import an existing treatment CSV](history-web.md#import-an-existing-treatment-csv)
 
-1. Connect the charged helmet with a USB data cable and keep it off your head. **Check the selected port before every import or clock sync.** If the saved port is missing, the app can select the first available port, including an unrelated serial device. On Windows, match the COM number to the helmet in [Device Manager](usb-setup.md#windows). If you cannot identify it, stop here.
+1. Connect the charged helmet with a USB data cable and keep it off your head and pointed away from eyes. Click **Refresh**. **Check the selected port before every import or clock sync.** Windows v1.0.0 can substitute another port. The updated source leaves the field blank on first use and clears a missing port on refresh. A port name can be reused. Match it to the helmet in [Device Manager](usb-setup.md#windows) before selecting or typing it. If you cannot identify it, stop here.
 2. Choose **Import treatments**. If prompted, hold the master switch until the helmet speaks its revision, then release it. The window reports when the import is complete.
 3. Choose **Open chart** to view the updated chart in your usual image viewer. This also works with the helmet disconnected.
 4. Choose **Sync clock…** only when you want to set the helmet’s clock. The window shows the laptop’s local time and asks you to confirm. The tool reads the helmet clock back after setting it.
 
-The helmet keeps the last **50 completed treatments**. “Archive is up to date” means this import found no new rows. Earlier numbers may still be missing. Check the first and last numbers and any gaps in `treatments.csv`. The command-line import reports missing ranges and the clock offset.
+The helmet keeps the last **50 completed treatments**. If you see “Archive is up to date” in v1.0.0, that means this import found no new rows. Earlier numbers may still be missing. The updated source shows the latest treatment number and up to five missing ranges, even after a repeat import. The command-line import reports all missing ranges and the clock offset.
 
 ## Command-line setup
 
@@ -92,7 +94,7 @@ python -B -m unittest discover -s tests -p 'test_lh40_*.py'
 node tests/test_lh40_usb.js
 ```
 
-On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and a simulated helmet. It checks that importing generates the chart and that declining the separate clock confirmation sends no sync request. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
+On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and simulated ports. It checks first use, missing ports, persistent gap reporting, chart generation and separate clock confirmation. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
 
 The Windows Start menu launch was verified with the existing archive. A Linux ARM64 test used a simulated serial port with the original HUG JAR and Java 8. It verified import through capture, CSV and chart generation, plus a separate clock sync through two advancing readbacks.
 

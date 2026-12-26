@@ -10,9 +10,12 @@ HUG Bundle Preparer for Windows
    in C:\Program Files (x86)\HugApplication or C:\Program Files\HugApplication.
    For firmware, choose the verified .hex file for your helmet.
 
-4. Choose a new .jar output path and select Prepare bundle. Compare the
-   displayed HEX SHA-256 with the firmware release checksum. Follow the
-   firmware guide for using the saved JAR with your installed HUG runtime.
+4. Choose a new .jar output path and select Prepare bundle. Confirm the
+   output path and compare the input HEX SHA-256 with the release checksum.
+   The JAR has a different checksum. Editing any path clears the result.
+
+Preparation only creates a file. Before launching it with HUG's Java
+runtime, read the guide below for compatibility and recovery limits.
 
 Firmware preparation and update guide
 https://github.com/qayshp/theradome-hug-research/blob/main/docs/custom-firmware.md#prepare-hug-on-windows

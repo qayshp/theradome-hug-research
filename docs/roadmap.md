@@ -1,25 +1,33 @@
-# Project review and roadmap
+# Project roadmap
 
-Use [status](status.md) for what shipped and [backlog](backlog.md) for tasks and acceptance tests. This page records decisions, alternatives and the evidence that motivated them. The review compared [main at 63d0a24](https://github.com/qayshp/theradome-hug-research/tree/63d0a24) and [the Drive prototype at d0da2e2](https://github.com/qayshp/theradome-hug-research/tree/d0da2e2) on 2026-12-12. Later changes are identified separately.
+Use [status](status.md) to check which changes have shipped. The [backlog](backlog.md) holds the acceptance tests. These are suggested next steps within each area, without a committed release order.
+
+| Area | Next step | Dependency or limit |
+|---|---|---|
+| History | [Keep valid imports when clock comparison fails](backlog.md#2-archive-integrity-and-charts), then make chart repair possible from the CSV alone. | Can proceed offline. Preserve live counter checks and separate clock confirmation. |
+| Distribution | [Test extracted packages](backlog.md#4-ci-distribution-and-owner-guidance) and verify the new owner instructions against them. | Desktop releases, Update Tools artifacts and Pages publish separately. |
+| Google Drive | [Test two profiles and a real MacBook sync](backlog.md#3-drive-testing-and-recovery) before deciding whether to merge #8. | Needs the test account owner. Keep local import independent of Google. |
+| Firmware | Use the [existing catalogue](../model/symbols/README.md) for a [read-only decoder pilot](#pilot-and-acceptance-criteria). | Prove each view against the bytes and simulations before considering editable pseudocode. |
 
 ## Design decisions
 
 - **One repository, separate builds.** History, Update Tools and firmware share the USB evidence, HUG provenance, setup instructions and fixtures. Keeping them together permits a single reviewed change across those boundaries. Separate [workflows](../.github/workflows) allow a chart change or Windows packaging fix to travel independently of a firmware release. Keep HUG a separate vendor download.
 - **Offline use first.** History works without modifying the helmet. Desktop retains raw replies and can set the clock explicitly. Browser imports and charts need no backend. The [six-column CSV](history-web.md#import-an-existing-treatment-csv) preserves the helmet’s local timestamps. Use the treatment counter for order even if the clock moves. A counter alone cannot identify a helmet. A future archive label should remain separate from the portable rows.
 - **Verified images.** Keep the archived application as the byte reference, the editable stock reconstruction separate from the overlay and the published release digest separate from any new experiment. [Release, application and bootloader identities](status.md#evidence-by-component) answer different questions. A valid HEX layout cannot establish release identity.
-- **Firmware understanding.** The agreed first step is an evidence-backed [symbol catalogue](../model/symbols/README.md). Further decoding, a viewer and compiling higher-level edits are proposals. Keep the existing assembly build authoritative while validating any new representation.
+- **Firmware understanding.** The evidence-backed symbol catalogue is in main. Further decoding, a viewer and compiling higher-level edits are proposals. Keep the existing assembly build authoritative while validating any new representation.
 
 ## Review findings
 
-The following findings explain the [reliability work](backlog.md#1-reliability-first). Tests used synthetic records or disposable files. Compare to current source before assuming an issue persists.
+The December 12 review compared [main at 63d0a24](https://github.com/qayshp/theradome-hug-research/tree/63d0a24) and [the Drive prototype at d0da2e2](https://github.com/qayshp/theradome-hug-research/tree/d0da2e2). These findings used synthetic records or disposable files. The second column tracks subsequent source changes. See [status](status.md) for build availability.
 
-| Observed on the reviewed code | Consequence |
+| Original observation | Resolution or remaining risk |
 |---|---|
 | Optimized Python accepted a changed byte outside the permitted volume hooks. | [4147cba](https://github.com/qayshp/theradome-hug-research/commit/4147cba) now rejects optimized execution and protects the annotated assembly. [Regression tests](../tests/test_firmware_guards.py) exercise both. |
-| The [port picker](../tools/lh40_desktop.py#L198-L206) substituted COM1 for a missing COM7. The [bridge](../tools/lh40_usb.js#L75-L95) can send a wake request before identification. | The wrong device can receive a request even though a clock write has separate gates. |
-| Editing [preparer paths](../tools/hug_update_desktop.py#L59-L115) left the previous success and digest visible. [Preparation](../tools/prepare_hug_update.py#L96-L104) accepts structurally valid custom inputs. | Owners must match the specific output and HEX digest. The [GUI completion and recovery paths](board-test-recovery.md#what-stock-hug-does) need independent evidence. |
-| [Web export](../web/history/app.js#L144) in a second tab omitted row 121 until reload. | A cached view can produce an incomplete backup. |
-| The [desktop window](../tools/lh40_desktop.py#L350-L373) reported a repeat import of 4–53 as current while [archive logic](../tools/lh40_archive.py#L141-L160) detected 1–3 missing. The [bridge](../tools/lh40_usb.js#L55-L58) and [Python](../tools/lh40_history.py#L173-L178) also accepted different clock whitespace. | No new rows does not establish completeness. A valid capture can be stranded by clock parsing. |
+| The [old picker](https://github.com/qayshp/theradome-hug-research/blob/fd4591d/tools/lh40_desktop.py#L198-L206) substituted COM1 for a missing COM7. The [bridge](../tools/lh40_usb.js#L75-L95) can send a wake request before identification. | The [desktop window](../tools/lh40_desktop.py) now requires a choice on first use and clears missing ports on refresh. A different device can still reuse a port name. |
+| Editing [preparer paths](https://github.com/qayshp/theradome-hug-research/blob/fd4591d/tools/hug_update_desktop.py#L59-L115) left an earlier success visible. | The [preparer](../tools/hug_update_desktop.py) clears results on edit and distinguishes the tested HEX from custom inputs. The [GUI completion and recovery paths](board-test-recovery.md#what-stock-hug-does) need independent evidence. |
+| [Web export](https://github.com/qayshp/theradome-hug-research/blob/fd4591d/web/history/app.js#L144) in a second tab omitted row 121 until reload. | Exports read IndexedDB again even if tab notifications fail. [Two-tab regression test](history-web.md#two-tab-backup-check) |
+| The [desktop window](https://github.com/qayshp/theradome-hug-research/blob/fd4591d/tools/lh40_desktop.py#L350-L373) called a repeat import of 4–53 current while 1–3 were missing. | Both History interfaces now show missing ranges independently of the last import. [Desktop tests](../tests/desktop_smoke.py) |
+| The [bridge](../tools/lh40_usb.js) and [Python](../tools/lh40_history.py#L173-L178) accept different clock whitespace. | An offset calculation can interrupt a valid treatment import. [Open work](backlog.md#2-archive-integrity-and-charts) |
 | Restoring 1–50 into 51–100 tripped desktop reset protection. [Web CSV restore](../web/history/archive.js#L77-L104) permits it. A locked PNG can leave the CSV ahead of the chart given the [save order](../tools/lh40_history.py#L67-L86). | Separate restore from live counter checks. Treat CSV as durable history and charts as derived views. |
 
 For the underlying archive searches, see [successful and unsuccessful sources](discovery.md) and [search reproducibility](research-evidence.md#repeating-the-archive-search). Multiple version strings pointed to identical firmware bytes. A label or an absent search hit is insufficient evidence for a newer LH40-specific image.
@@ -59,10 +67,12 @@ Compare all 256 input bytes for each helper against instruction execution, inclu
 
 ## Review evidence
 
+These results describe the December 12 baseline. See [later verification](status.md#offline-checks-on-december-25) for the usability fixes.
+
 | Area | Verified in this review | Remaining boundary |
 |---|---|---|
 | Firmware | Stock rebuild matched every populated byte. Rebuilt volume HEX matched the public v1.0.0 file and checksum. 9,984 cases passed with the `a99c969` comparison, including 4,608 matches at modeled boundaries. State and number checks also passed. | On the reviewed commit, a negative fixture with one extra edit failed normally but reported 9,728 passes with `-O` and no comparison. [Regression checks](../tests/test_firmware_guards.py) now cover this case. No device was queried for this review. |
 | HUG and update tools | Windows and Mac archives matched across 629 members. The source preparer embedded the downloaded release HEX byte for byte in a temporary JAR. | No GUI programming, hardware readback or recovery test. |
 | Desktop | 16 Python tests, 13 simulated USB sessions and the desktop window smoke test passed. | Physical test history is recorded [separately](laptop-history.md). |
-| History Web | 28 tests passed on main. A clean Chrome profile on the published site rendered 121 synthetic treatments at 1,280 and 375 pixels wide. Selecting the latest 50 began at 72. Import and chart interaction generated no requests in this run. | The two-tab export issue above remains. |
+| History Web | 28 tests passed on main. A clean Chrome profile on the published site rendered 121 synthetic treatments at 1,280 and 375 pixels wide. Selecting the latest 50 began at 72. Import and chart interaction generated no requests in this run. | Single-tab chart checks missed the backup problem described above. |
 | Drive prototype | 46 tests passed on the draft, including the shared web cases. Separate Edge and Chrome profiles merged three synthetic records with simulated Google endpoints, then repeated the sync without duplicates. | Live MacBook consent and Drive reconciliation remain unverified. |

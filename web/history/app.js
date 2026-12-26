@@ -1,5 +1,5 @@
 import { chooseHelmetPort, importTreatments } from "./serial.js";
-import { loadHistory, readLatestCapture, saveCsvHistory, saveImport, serializeHistory } from "./archive.js";
+import { loadHistory, missingRanges, readLatestCapture, sameTreatment, saveCsvHistory, saveImport, serializeHistory } from "./archive.js";
 import { parseHistoryCsv } from "./csv.js";
 import { renderInsights } from "./insights.js";
 
@@ -8,9 +8,11 @@ const pageSize = 10;
 let history = [];
 let page = 0;
 let connection;
-let readingFile = false;
+let fileBusy = false;
 let archiveReady = false;
 let latestCapture;
+let updates;
+let refreshVersion = 0;
 
 function report(message, error = false, element = byId("status")) {
   element.textContent = message;
@@ -23,13 +25,32 @@ function reportUsbReady() {
     : "For USB import, open this page in desktop Chrome or Edge. You can still import a CSV here.");
 }
 
-function render() {
+function sameRows(rows) {
+  return rows.length === history.length && rows.every((row, i) => sameTreatment(row, history[i]));
+}
+
+function showArchive(rows, capture) {
+  history = rows;
+  latestCapture = capture;
+  byId("raw").hidden = !capture;
+  page = 0;
   const count = history.length;
   byId("summary").textContent = count
-    ? count + (count === 1 ? " treatment saved" : " treatments saved") + " in this browser."
+    ? count + (count === 1 ? " treatment saved" : " treatments saved") + " in this browser. Latest #" + history.at(-1).session_number + "."
     : "No treatments saved yet.";
+  const gaps = missingRanges(history);
+  const ranges = gaps.slice(0, 5).map(([first, last]) => first === last ? String(first) : first + "–" + last);
+  byId("gaps").hidden = !gaps.length;
+  byId("gaps").textContent = "Missing treatment numbers: " + ranges.join(", ") +
+    (gaps.length > 5 ? " and " + (gaps.length - 5) + " more." : ".");
   byId("records").hidden = count === 0;
-  byId("export").disabled = count === 0;
+  render();
+  renderInsights(history, latestCapture);
+  updateControls();
+}
+
+function render() {
+  const count = history.length;
   const end = Math.max(0, count - page * pageSize);
   const records = history.slice(Math.max(0, end - pageSize), end).reverse();
   const body = byId("rows");
@@ -48,7 +69,8 @@ function render() {
 }
 
 function updateControls() {
-  const busy = Boolean(connection) || readingFile;
+  const busy = Boolean(connection) || fileBusy;
+  byId("export").disabled = !archiveReady || busy || !history.length;
   byId("import-csv").disabled = !archiveReady || busy;
   byId("connect").disabled = !archiveReady || !navigator.serial || busy;
   byId("login").disabled = byId("connect").disabled;
@@ -56,24 +78,24 @@ function updateControls() {
 }
 
 function showImportResult(saved, message, status) {
-  history = saved.rows;
-  page = 0;
-  render();
-  renderInsights(history, latestCapture);
-  if (saved.gaps.length) {
-    const ranges = saved.gaps.map(([first, last]) => first === last ? String(first) : first + "–" + last);
-    message += "\nTreatment numbers outside this archive: " + ranges.join(", ") + ".";
-  }
+  ++refreshVersion;
+  showArchive(saved.rows, saved.capture ?? latestCapture);
   report(message, false, status);
+  try {
+    updates?.postMessage("changed");
+  } catch {
+    // The import has committed even if another tab cannot be notified.
+    updates = undefined;
+  }
 }
 
 async function importCsv(event) {
   const input = event.currentTarget;
   const file = input.files[0];
   input.value = "";
-  if (!file || !archiveReady || readingFile || connection) return;
+  if (!file || !archiveReady || fileBusy || connection) return;
   const status = byId("csv-status");
-  readingFile = true;
+  fileBusy = true;
   updateControls();
   reportUsbReady();
   report("Reading CSV…", false, status);
@@ -88,13 +110,13 @@ async function importCsv(event) {
   } catch (error) {
     report("CSV import failed. " + (error.message || "Could not read or save the file."), true, status);
   } finally {
-    readingFile = false;
+    fileBusy = false;
     updateControls();
   }
 }
 
 async function connect() {
-  if (connection || readingFile || !archiveReady) return;
+  if (connection || fileBusy || !archiveReady) return;
   connection = new AbortController();
   byId("csv-status").textContent = "";
   let login = byId("login").value;
@@ -110,8 +132,6 @@ async function connect() {
     login = "";
     byId("cancel").hidden = true;
     const saved = await saveImport(rawLog, completedCount);
-    latestCapture = saved.capture;
-    byId("raw").hidden = false;
     showImportResult(saved, "USB import complete. " + saved.addedCount + " new, " + saved.rows.length + " archived.");
   } catch (error) {
     if (error.name === "NotFoundError" || error.name === "AbortError" || connection.signal.aborted) {
@@ -141,7 +161,24 @@ byId("csv-file").addEventListener("change", importCsv);
 byId("cancel").addEventListener("click", () => connection?.abort());
 byId("older").addEventListener("click", () => { page++; render(); });
 byId("newer").addEventListener("click", () => { page--; render(); });
-byId("export").addEventListener("click", () => download("treatments.csv", serializeHistory(history), "text/csv;charset=utf-8"));
+byId("export").addEventListener("click", async () => {
+  const status = byId("csv-status");
+  fileBusy = true;
+  updateControls();
+  try {
+    // Another tab may have committed records since this table was drawn.
+    const rows = await loadHistory();
+    if (!rows.length) throw new Error("No saved treatments found. Reload to check your archive.");
+    download("treatments.csv", serializeHistory(rows), "text/csv;charset=utf-8");
+    report("CSV download requested for " + rows.length + (rows.length === 1 ? " treatment." : " treatments."), false, status);
+    if (!sameRows(rows)) await refreshArchive();
+  } catch (error) {
+    report("CSV export failed. " + error.message, true, status);
+  } finally {
+    fileBusy = false;
+    updateControls();
+  }
+});
 byId("raw").addEventListener("click", async () => {
   try {
     const capture = await readLatestCapture();
@@ -152,17 +189,42 @@ byId("raw").addEventListener("click", async () => {
   }
 });
 
-try {
-  history = await loadHistory();
-  latestCapture = await readLatestCapture();
-  byId("raw").hidden = !latestCapture;
-  archiveReady = true;
-  render();
-  renderInsights(history, latestCapture);
-  reportUsbReady();
-} catch {
-  byId("summary").textContent = "Archive unavailable.";
-  report("The page couldn’t open its browser site data. Try reloading or check whether your browser blocks site data.", true, byId("csv-status"));
-  report("USB import requires a working local archive.", true);
+async function refreshArchive() {
+  const version = ++refreshVersion;
+  try {
+    const [rows, capture] = await Promise.all([loadHistory(), readLatestCapture()]);
+    if (version !== refreshVersion) return;
+    // Preserve the inspected chart point unless the archive actually changed.
+    if (archiveReady && capture?.importedAt === latestCapture?.importedAt && sameRows(rows)) return;
+    if (!archiveReady) {
+      byId("csv-status").textContent = "";
+      reportUsbReady();
+    }
+    archiveReady = true;
+    showArchive(rows, capture);
+  } catch {
+    if (version !== refreshVersion) return;
+    if (!archiveReady) {
+      byId("summary").textContent = "Archive unavailable.";
+      report("USB import requires a working local archive.", true);
+    }
+    report("Couldn’t refresh the local archive. Reload or check browser site data permissions.", true, byId("csv-status"));
+  }
 }
-updateControls();
+
+// Broadcast only a refresh signal. Backups work even without tab notifications.
+try {
+  if ("BroadcastChannel" in window) {
+    updates = new BroadcastChannel("lh40-history");
+    updates.onmessage = refreshArchive;
+  }
+} catch {
+  // Restricted contexts may block channels. Refresh on tab return instead.
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshArchive();
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) refreshArchive();
+});
+await refreshArchive();

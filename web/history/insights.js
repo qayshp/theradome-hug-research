@@ -94,10 +94,21 @@ function renderBatterySummary() {
   byId("battery-typical").textContent = typicalText;
   const since = sinceCharge === null ? "" : sinceCharge +
     (sinceCharge === 1 ? " treatment" : " treatments") + " since the last likely charge. ";
-  byId("battery-estimate").textContent = estimate
-    ? since + (estimate.min === estimate.max ? estimate.min : estimate.min + "–" + estimate.max) +
-      " more completed treatments before you typically recharged, based on " + estimate.sampleSize + " comparable past runs."
-    : since + "Too few comparable charge runs to estimate how many more treatments you typically completed.";
+  let explanation;
+  if (estimate) {
+    const count = estimate.min === estimate.max ? estimate.min : estimate.min + "–" + estimate.max;
+    explanation = "In " + estimate.sampleSize + " comparable past runs, you completed " + count +
+      (count === 1 ? " more treatment" : " more treatments") + " before the next likely charge.";
+  } else if (sinceCharge === null) {
+    explanation = battery.rises.some(rise => rise.kind === "charge")
+      ? "A missing treatment or unusable voltage interrupted the record since the last likely charge."
+      : "No likely charge detected yet. An estimate needs a starting point.";
+  } else if (battery.rises.at(-1).kind === "top-up") {
+    explanation = "A possible top-up makes this run hard to compare. No estimate for this run.";
+  } else {
+    explanation = "An estimate needs at least three past runs at a similar voltage and treatment count without top-ups.";
+  }
+  byId("battery-estimate").textContent = since + explanation;
   byId("battery-latest").textContent = latest
     ? "Latest saved voltage: " + latest.battery_voltage_v.toFixed(2) + " V at treatment " +
       latest.session_number + " · " + latest.finished_at_helmet_local + " (helmet time)."

@@ -15,18 +15,24 @@ LH40 History for Windows
    folder containing HugUpgrade.exe and jre\bin\jjs.exe. Leave HUG closed
    while LH40 History uses the port.
 
-3. Connect a charged EVO LH40 with a USB data cable. The tested unit reports
+3. In Settings > Archive folder, choose the folder containing treatments.csv
+   if you already have an archive. Use a separate folder for each helmet.
+   The default is %LOCALAPPDATA%\Theradome\LH40-history.
+
+4. Connect a charged EVO LH40 with a USB data cable. The tested unit reports
    revision 126.6. In Device Manager, find USB Serial Port (COM...) under
-   Ports and select that number in LH40 History. If the port is missing,
+   Ports. Click Refresh in LH40 History and select that number. Verify it
+   before each import or clock sync. If the port is missing,
    see the FTDI driver and troubleshooting steps in the guide below.
 
-4. Choose Import treatments. If the app asks, hold the master switch with
-   the helmet off your head until it speaks its revision, then release.
+5. Keep the helmet off your head and pointed away from eyes. Choose Import
+   treatments. If prompted, hold the switch until it speaks its revision,
+   then release.
    Open chart displays the generated PNG. Sync clock is a separate action
    and asks for confirmation before changing the helmet's time.
 
-The archive, chart and raw USB captures are stored locally. If you already
-have a treatments.csv archive, choose its existing folder in Settings.
+The CSV, chart and raw USB captures stay in the archive folder. Keep a
+private backup. The helmet retains only the latest 50 completed treatments.
 
 History app guide
 https://github.com/qayshp/theradome-hug-research/blob/main/docs/laptop-history.md

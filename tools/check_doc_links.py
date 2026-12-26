@@ -50,7 +50,7 @@ def check_link(page, link):
 
 
 def main():
-    guides = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md")),
+    guides = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").rglob("*.md")),
               *sorted((ROOT / "model").rglob("*.md"))]
     failures = []
     for page in guides:
