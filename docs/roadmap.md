@@ -67,7 +67,7 @@ Compare all 256 input bytes for each helper against instruction execution, inclu
 
 ## Review evidence
 
-These results describe the December 12 baseline. See [later verification](status.md#offline-checks-on-december-25) for the usability fixes.
+These results describe the December 12 baseline. See [usability checks](status.md#offline-checks-on-december-25) and [the deployed and packaged builds](status.md#handoff-checks-on-december-29) for later evidence.
 
 | Area | Verified in this review | Remaining boundary |
 |---|---|---|

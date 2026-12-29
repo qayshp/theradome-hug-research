@@ -13,6 +13,20 @@ The archive search recovered the vendor installers and the stock application. Th
 
 The Common Crawl bulk check used the public sorted URL index. For each collection it found the blocks spanning the reversed host key `com,theradome`, fetched and decompressed those blocks, and filtered matching domain and subdomain records. The row count includes repeat captures across collections. Archive indexing, query timeouts, and service errors limit the coverage of these results. [Wayback landing-page capture](https://web.archive.org/web/20220629065518/https://theradome.com/hug) · [Arquivo.pt URL API](https://dados.gov.pt/en/datasets/cdx-server-api-url-search) · [Common Crawl index](https://index.commoncrawl.org/) · [Common Crawl landing-page hit](https://index.commoncrawl.org/CC-MAIN-2022-27-index?url=theradome.com%2Fhug&output=json) · [Provider and archive comparison](discovery.md#the-search-trail)
 
+### Recount saved batches offline
+
+The five original search scripts included live requests at startup. This [offline extraction of the URL screen](../tools/recount_archive.py) needs only Python 3.10+ and local JSON Lines files. It counts repeated captures, deduplicates successful collections, rejects differing successful retries and reports counts without listing matching URLs. The original scan split collections at June 1, 2019, starting January 1, 2015. Fourteen of fifteen failed collections succeeded on retry.
+
+Save this synthetic example as `sample.jsonl` outside the checkout and run `python -B tools/recount_archive.py ../sample.jsonl` from the repository root if the file is one directory up.
+
+```jsonl
+{"collection":"A","error":"timeout"}
+{"collection":"A","urls":[{"url":"https://example.org/hug"},{"url":"https://example.org/hug"}]}
+{"collection":"B","urls":[]}
+```
+
+Expect two collections read, none unavailable, two rows and one distinct match. To reproduce the table, request the four original batches (all, earlier, sample and retry) privately and pass their paths together. This recount checks the saved results. It cannot establish that a missing installer never existed.
+
 ## Distinguishing the two builds
 
 These were the first two volume experiments. Later updates build on the second experiment. [Later live test results](volume-settings.md#live-count-readout-update)
@@ -25,7 +39,7 @@ These were the first two volume experiments. Later updates build on the second e
 | Host test | 1,008 cases, including every tested pairing of selected level and prior effective gain. Both speech requests used the selected level. The post-call RAM and counter matched stock. | 1,136 cases covering startup, save and restart, both countdown paths, and long-press behavior. |
 | Physical test | The first build remained offline. | This image was transferred to the LH40. The device responded after reboot and the owner heard the requested announcement at the selected level. |
 
-The first experiment has its own source patch, HEX encoder, and verifier. Its verifier compares decoded instructions, speech requests, and resulting state with the archived application. The later build's exact assembly overlay, builder, and verifier are available in the source commit used for the live test. Both local HEX files matched their recorded SHA-256 values, and both offline verifiers passed on rerun. [First experiment source and build notes](../model/experiments/requested-volume/README.md) · [First experiment results](verification.md#offline-build-and-volume-change) · [Second experiment source commit](https://github.com/qayshp/theradome-hug-research/commit/994518261dcfdc6da08d11030e52c03f6ecd04ab) · [Second experiment build and tests](volume-settings.md#offline-build-and-test)
+The first experiment has its own source patch, HEX encoder, and verifier. Its verifier compares decoded instructions, speech requests, and resulting state with the archived application. The later build's exact assembly overlay, builder, and verifier are available in the source commit used for the live test. Both local HEX files matched their recorded SHA-256 values, and both offline verifiers passed on rerun. [First experiment source and build notes](../model/experiments/requested-volume/README.md) · [First experiment results](verification.md#offline-build-and-volume-change) · [Second experiment source commit](https://github.com/qayshp/theradome-hug-research/commit/994518261dcfdc6da08d11030e52c03f6ecd04ab) · [Second experiment build and tests](https://github.com/qayshp/theradome-hug-research/blob/9945182/docs/volume-settings.md#offline-build-and-test)
 
 ## What the original transfer records establish
 

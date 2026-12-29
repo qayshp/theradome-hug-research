@@ -28,3 +28,7 @@ python3 model/tools/rebuild.py generate --output "$scratch/regenerated.asm"
 Rebuilding an edited assembly file uses the assembler directly. Supply `--gpdasm PATH` to select a specific disassembler.
 
 The reference build used gpasm and gpdasm from gputils 1.4.0 on Ubuntu arm64. Build verification covers the HUG application address range. The bootloader, configuration words, and device-specific EEPROM contents occupy separate ranges outside this HEX. [gputils project](https://gputils.sourceforge.io/)
+
+### Earlier disassembly experiment
+
+Two exploratory PICDIS18 listings preceded this reconstruction. The first started at the lowest populated address instead of zero. The second corrected the interrupt option assignment and used interrupt roots `0x1908` and `0x1918`. The archived tool assumed PIC18F47Q10 register definitions. Its peripheral names cannot establish which chip the helmet uses. The maintained [classifier](tools/rebuild.py) follows the reset vector at `0x1900` and both interrupt roots. Use the verified assembly above for further work. The [formatter example](../docs/custom-firmware.md#offline-formatter-example) preserves the isolated one-byte edit without copying old annotations.

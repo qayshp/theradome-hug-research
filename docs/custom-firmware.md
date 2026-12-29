@@ -111,17 +111,20 @@ python3 -B model/check_volume_settings.py "$build_dir/volume-settings.hex"
 
 The tested volume image was built from `cbb99db` and contains **797 data rows** through `0xE03F`. A full comparison with the earlier warning build passed 9,984 modeled cases. Commit `a99c969` reproduces the earlier 798-row image, which extends one row past the preparer's supported range. Commit `35f7ac3` reproduces the expanded treatment-prompt image. Commit `9945182` reproduces the first installed volume image. [Count build and checks](volume-settings.md#button-requested-count-follow-up) · [Reproduce the comparison](volume-settings.md#reproduce-the-direct-comparison)
 
-For a same-size edit, work in a separate checkout. One offline example changes `0x37` to `0x57` in the hexadecimal-digit formatter at `0xDED8`, so it uses lowercase letters. From that checkout, assemble, pack, and inspect the edit.
+### Offline formatter example
+
+The [one-instruction patch](../model/experiments/lowercase-hex.patch) preserves the original offline example. It changes the formatter’s letter offset from `0x37` to `0x57` at `0xDED8` to use lowercase hexadecimal letters. In a Unix shell with Python 3.10+, gputils and `patch`, apply it to a temporary copy. Keep the annotated source intact.
 
 ```sh
-build_dir=$(mktemp -d "$PWD/../theradome-build.XXXXXX")
-gpasm -o "$build_dir/edited.hex" model/rebuild.asm
+build_dir=$(mktemp -d) || exit 1
+patch --batch --fuzz=0 -o "$build_dir/edited.asm" model/rebuild.asm < model/experiments/lowercase-hex.patch &&
+gpasm -o "$build_dir/edited.hex" "$build_dir/edited.asm" &&
 python3 -B model/experiments/requested-volume/pack-hex.py . \
-  "$build_dir/edited.hex" "$build_dir/custom.hex"
+  "$build_dir/edited.hex" "$build_dir/custom.hex" &&
 python3 -B model/tools/rebuild.py diff "$build_dir/custom.hex"
 ```
 
-The expected difference in this example is a single byte at `0xDED8`. The packer requires the original populated address map. Review the instruction and address differences for your edit and test the changed behavior separately. The hardware results above cover the specified volume image. [Example packer](../model/experiments/requested-volume/README.md) · [Annotated formatter](../model/rebuild.asm#L22490)
+Expect exactly one changed byte at `0xDED8`, zero added and zero missing. The packer requires the original populated address map. This is an offline layout check. The hardware results above cover only the specified volume image. [Example packer](../model/experiments/requested-volume/README.md) · [Annotated formatter](../model/rebuild.asm#L22490)
 
 ## Prepare a tagged release
 

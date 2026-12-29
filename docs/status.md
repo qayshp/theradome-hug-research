@@ -1,13 +1,13 @@
 # Project status and continuation
 
-**Checkpoint reviewed 2026-12-25.** [Owner downloads](../README.md) · [Contributor guidance](../AGENTS.md) · [Offline checks](verification.md#start-offline) · [Roadmap](roadmap.md)
+**Reviewed December 29, 2026 against [upstream main at a22f13e](https://github.com/qayshp/theradome-hug-research/commit/a22f13e).** [Owner downloads](../README.md) · [Contributor guidance](../AGENTS.md) · [Offline checks](verification.md#start-offline) · [Experiments](experiments.md) · [Roadmap](roadmap.md)
 
-| Component | Published at review | Newer source in this checkout |
+| Component | Available to owners | December 26 UTC builds after [PR #10](https://github.com/qayshp/theradome-hug-research/pull/10) |
 |---|---|---|
-| Desktop History | [Windows v1.0.0](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) can substitute an unrelated port. Verify the selection every time. | `8079743` requires a first choice, clears missing ports on refresh and keeps missing treatment numbers visible. [Guide](laptop-history.md#use-the-desktop-app) |
-| History Web | [Pages build 63d0a24](https://github.com/qayshp/theradome-hug-research/actions/runs/46754119431) has charts. Reload before exporting after imports in another tab. | `ce56e14` rereads the archive for export, refreshes other tabs and explains gaps and unavailable estimates. [Two-tab check](history-web.md#two-tab-backup-check) |
-| Update Tools | Temporary [Actions artifacts](https://github.com/qayshp/theradome-hug-research/actions/workflows/update-tools.yml) only. Earlier builds can show obsolete results after edits. | `a900bbf` clears results when paths change and identifies the tested HEX by digest. [Preparer guide](custom-firmware.md#portable-windows-preparer) |
-| Firmware | [Volume v1.0.0](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0) was exercised on one unit. | [PR #9](https://github.com/qayshp/theradome-hug-research/pull/9) merged the symbol catalogue and verifier changes without changing the image. No new firmware for the History fixes. |
+| Desktop History | [Windows v1.0.0](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-history-v1.0.0) can substitute an unrelated port. Verify the selection every time. | [Temporary Windows ZIPs](https://github.com/qayshp/theradome-hug-research/actions/runs/51910458738) include the explicit port choice and gap display from `8079743`. [Guide](laptop-history.md#use-the-desktop-app) |
+| History Web | [Live on Pages](https://qayshp.github.io/theradome-hug-research/). Local browser storage, no Drive. | [Deployed build](https://github.com/qayshp/theradome-hug-research/actions/runs/51910458801) includes fresh exports, tab refresh and estimate explanations from `ce56e14`. [Two-tab check](history-web.md#two-tab-backup-check) |
+| Update Tools | Temporary artifacts only. Earlier builds can show obsolete results after edits. | [Windows ZIPs](https://github.com/qayshp/theradome-hug-research/actions/runs/51910458775) include result clearing and tested HEX identification from `a900bbf`. [Preparer guide](custom-firmware.md#portable-windows-preparer) |
+| Firmware | [Volume v1.0.0](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0) was exercised on one unit. | [Firmware checks](https://github.com/qayshp/theradome-hug-research/actions/runs/51910458844) passed. The History changes did not change the volume image. |
 
 ## Establish your baseline
 
@@ -22,9 +22,9 @@ git ls-remote --heads origin main history-web/google-drive-sync
 
 Compare the result with the [PR list](https://github.com/qayshp/theradome-hug-research/pulls), [issues](https://github.com/qayshp/theradome-hug-research/issues), [Actions runs](https://github.com/qayshp/theradome-hug-research/actions) and [release tags](https://github.com/qayshp/theradome-hug-research/releases). A local `main` can lag. If a PR merged, use its merge result and current main. In a ZIP, record the source URL and revision, or mark the revision unknown. If offline, state which remote facts remain unchecked.
 
-Start from current **main**. GitHub was at [fd4591d](https://github.com/qayshp/theradome-hug-research/commit/fd4591d) during this review. The [December 13 firmware checks](https://github.com/qayshp/theradome-hug-research/actions/runs/49091597473) passed after #9 merged. [Chart issue #7](https://github.com/qayshp/theradome-hug-research/issues/7) is closed.
+Start from current **main**. The [December 13 firmware checks](https://github.com/qayshp/theradome-hug-research/actions/runs/49091597473) passed after [PR #9](https://github.com/qayshp/theradome-hug-research/pull/9) merged the catalogue and verifier changes. [Chart issue #7](https://github.com/qayshp/theradome-hug-research/issues/7) is closed.
 
-**Drive only** stays on `history-web/google-drive-sync` at `ed0ff9d`. [Draft PR #8](https://github.com/qayshp/theradome-hug-research/pull/8) and [issue #6](https://github.com/qayshp/theradome-hug-research/issues/6) track it. [Web CI](https://github.com/qayshp/theradome-hug-research/actions/runs/49033262635) passed without deploying. Before integration, reconcile the two versions of `app.js` so returning from Drive refreshes the table, charts and fresh export. Check the README and History Web privacy text too. The [real MacBook test](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/docs/history-web.md#check-a-real-sync-before-merging) remains a merge prerequisite.
+**Drive only** stays on `history-web/google-drive-sync` at `ed0ff9d`. [Draft PR #8](https://github.com/qayshp/theradome-hug-research/pull/8) and [issue #6](https://github.com/qayshp/theradome-hug-research/issues/6) track it. [Web CI](https://github.com/qayshp/theradome-hug-research/actions/runs/49033262635) passed without deploying. Both branches changed `web/history/app.js`, `web/history/index.html`, `README.md` and `docs/history-web.md`. Reconcile the privacy text and check that returning from Drive refreshes the table, charts and export. The [real MacBook test](https://github.com/qayshp/theradome-hug-research/blob/ed0ff9d/docs/history-web.md#check-a-real-sync-before-merging) remains a merge prerequisite.
 
 ## Evidence by component
 
@@ -37,6 +37,16 @@ Release dates below are UTC. Hardware dates follow the original logs. Recheck th
 **Firmware.** The [November 27 transfer](volume-settings.md#live-count-readout-update) of `cbb99db` superseded `50b1474` on the one tested EVO LH40. The loader acknowledged 797 rows. Calibration completed and the owner reported a quiet plugged-in count and one full treatment. The [November 28 volume release](https://github.com/qayshp/theradome-hug-research/releases/tag/lh40-volume-v1.0.0) tags `c52c15d`. Its [build](https://github.com/qayshp/theradome-hug-research/actions/runs/46120466532) and the #9 rebuild match the [tested HEX digest](volume-settings.md#button-requested-count-follow-up). The source changed annotations and verification without changing the image. Revision 126.6 is shared. There is no device flash readback to establish the installed bytes today. Targeted restart retention, individual alerts, other models, interrupted recovery and calibration accuracy remain unverified.
 
 **Update Tools.** The [November 30 manual vendor check](https://github.com/qayshp/theradome-hug-research/actions/runs/46504931378) at `44753b5` exercised the source preparer. The [December 1 Windows builds](https://github.com/qayshp/theradome-hug-research/actions/runs/46736752749) at `7527542` used [synthetic packaged checks](../packaging/update-tools/launch.py). ZIPs are temporary Actions artifacts. There is no permanent preparer release. The physical transfers used HUG’s programming worker. The prepared-JAR GUI and its completion action are [static analysis](board-test-recovery.md#what-stock-hug-does), with no verified physical end-to-end run.
+
+## Handoff checks on December 29
+
+All four linked runs passed at `a22f13e`. The ten live Pages files matched the workflow allowlist byte for byte against that revision. After deployment, an Edge test with synthetic records in two tabs exported all 121 rows and rendered charts. The x64 and ARM64 ZIPs for both Windows tools passed checksum, ZIP integrity and executable architecture checks. Those checks did not exercise the downloads with a helmet. CI artifacts can expire.
+
+On the reviewed Windows ARM64 laptop the Start menu shortcut still opened the Python 3.12 source app in a checkout at `ed0ff9d`. It lacks the new port choice fix. Check the shortcut target and arguments locally and run `git rev-parse HEAD` in the source folder. For portable downloads compare the original ZIP with the checksum from its own run. The installed version on other computers is unknown. No named LH40 or Theradome scheduled task was found on that laptop.
+
+The [experiment audit](experiments.md) used that upstream baseline plus the handoff changes. Windows ARM64 with Python 3.12.10 and Node 24.18.0 passed 28 Python tests including two recount tests, 13 simulated serial sessions and 28 main web tests. The archive recount reproduced the [saved totals](research-evidence.md#repeating-the-archive-search). The assembler was unavailable on native Windows. Linux under WSL with gpasm 1.4.0 verified all 2,067 catalogue records, the state checks and 65,536 spoken values. No new live account, hardware, installer or deployment test was performed.
+
+A fresh reader independently reproduced the [clock parser mismatch](backlog.md#2-archive-integrity-and-charts) with synthetic replies. The bridge accepted both whitespace variants. Python reached the archive update with ordinary spacing but raised `ArchiveError` before that update with tabs and extra spaces. The effect on actual helmet responses is unknown.
 
 ## Offline checks on December 25
 
@@ -58,4 +68,10 @@ For an offline fix, start with the [clock parser mismatch](backlog.md#2-archive-
 
 ## Publication boundaries
 
-[History Web](../.github/workflows/history-web.yml) publishes on matching pushes to main and manual dispatch on main. [Firmware](../.github/workflows/firmware.yml) can prepare a release draft on a matching volume tag. The [desktop](../.github/workflows/desktop-windows.yml) and [preparer](../.github/workflows/update-tools.yml) jobs have separate path filters. A green documentation PR may skip both package builds. Use local tests for review. Coordinate releases, Pages changes, physical checks and live OAuth with the appropriate owner before acting.
+All four project workflows allow manual dispatch. None has a scheduled trigger. Check the current YAML and [run history](https://github.com/qayshp/theradome-hug-research/actions) before acting.
+
+- [History Web](../.github/workflows/history-web.yml) tests matching PRs and pushes targeting main. Matching pushes and manual dispatches on main publish the allowlisted files to Pages. To recheck, compare each file served at the site root with its `web/history/` counterpart at the successful run SHA.
+- [Desktop](../.github/workflows/desktop-windows.yml) and [preparer](../.github/workflows/update-tools.yml) builds use separate path filters for PRs and pushes targeting main. Only non-PR builds upload the Windows artifacts. The preparer’s real vendor integration check runs on manual dispatch.
+- [Firmware](../.github/workflows/firmware.yml) checks PRs targeting main and main pushes, including docs. A push of a matching `lh40-volume-v*` tag can prepare a draft with verified assets. A build alone never updates a helmet.
+
+Coordinate releases, Pages changes, physical checks and live OAuth with the appropriate owner before acting.

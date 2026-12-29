@@ -1,0 +1,11 @@
+--- a/model/rebuild.asm
++++ b/model/rebuild.asm
+@@ -22492,7 +22492,7 @@
+         movlw   0x09                        ; DED2
+         cpfsgt  0x66, 0x1                   ; DED4
+         bra     loc_DEDC                    ; DED6
+-        movlw   0x37                        ; DED8
++        movlw   0x57                        ; DED8
+         bra     loc_DEDE                    ; DEDA
+ loc_DEDC:
+         movlw   0x30                        ; DEDC

@@ -19,6 +19,8 @@ For other platforms see [macOS and Linux USB setup](docs/usb-setup.md). For buil
 2. Follow the [offline checks for your task](docs/verification.md#start-offline). No helmet or vendor software is needed for the baseline.
 3. Choose a [roadmap direction](docs/roadmap.md) and use the [backlog](docs/backlog.md) for open work and acceptance criteria. The [firmware symbol catalogue](model/symbols/README.md) connects names to assembly evidence.
 
+Resuming an experiment? The [experiment index](docs/experiments.md) links the exact builds, explains which local work was superseded and shows how to test the separate Drive prototype offline.
+
 <a name="save-treatment-history-and-check-the-clock"></a>
 
 ## LH40 History app

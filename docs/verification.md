@@ -16,7 +16,7 @@ Use a clean checkout of the [revision you intend to test](status.md#establish-yo
 | History Web | `node --test tests/web-history/*.test.mjs` covers [CSV validation](../web/history/csv.js), [archive logic](../web/history/archive.js), [USB](../web/history/serial.js) and [charts](../web/history/insights.js). For [two-tab backups](history-web.md#two-tab-backup-check) use the separate browser check. |
 | Bundle preparer window | With Tk, a display and `tools` on `PYTHONPATH`, run `python -B packaging/update-tools/launch.py --self-test`. The synthetic launcher checks changing each path, both checksums, existing output refusal and JAR contents. |
 | Firmware, no toolchain | `python -B model/check_states.py` and `python -B model/check_voice_numbers.py` exercise [stock behavior](../model/README.md). On a revision containing the [catalogue](../model/symbols/README.md), run `python -B -m model.tools.symbols find 0x74EC` to see both address meanings. |
-| Firmware build and regression | In Linux or WSL with gputils, run `sh model/rebuild.sh` and `python3 -B -m model.tools.symbols check`. Follow [volume checks](volume-settings.md#offline-build-and-test) for one image or the [full comparison](volume-settings.md#reproduce-the-direct-comparison) with Git history. Check the expected file hash. Linux shared-library input and voice comparisons additionally require a C compiler. Use the exact [CI commands](../.github/workflows/firmware.yml) with `RUNNER_TEMP` pointing to an empty temporary directory. |
+| Firmware build and regression | In Linux or WSL with gputils, run `sh model/rebuild.sh` and `python3 -B -m model.tools.symbols check`. Follow [volume checks](volume-settings.md#offline-build-and-test) for one image or the [full comparison](volume-settings.md#reproduce-the-direct-comparison) with Git history. Check the expected file hash. Linux shared-library input and voice comparisons additionally require a C compiler. Use only the [Check states, inputs, and voice step](../.github/workflows/firmware.yml#L46-L53) with `RUNNER_TEMP` pointing to an empty temporary directory. |
 
 The firmware guard test uses a structural fixture unless `LH40_TEST_VOLUME_HEX` points to a freshly built image. The full workflow supplies this variable. Passing simulations alone cannot validate hardware. For dated outcomes see [current status](status.md) and [review evidence](roadmap.md#review-evidence).
 
@@ -32,12 +32,15 @@ On [the Drive prototype](https://github.com/qayshp/theradome-hug-research/tree/e
 
 ## Documentation review
 
-For ordinary changes, follow the [definition of done](../AGENTS.md#definition-of-done). Use this longer review at a release, handoff or major architecture change.
+For ordinary changes, follow the [definition of done](../AGENTS.md#definition-of-done). This milestone checklist applies the [handoff standard](https://gist.github.com/qayshp/0238dd40b2e951c3fa985c6e8af80c61/93c3e27cf8ace05f9883520d63aca439ef65f54a) without requiring access to the gist.
 
 1. Compare [status](status.md) with the checkout, upstream branches, issues, PRs, Actions run revisions, tags and release assets. Separate verified source, shipped binaries and owner reports. Preserve dates, rejected approaches and the scope of older tests.
 2. Follow the README as a new contributor. Run the applicable baseline in a clean checkout. Check platform assumptions, working directories and dependencies. Inspect hardware, account and publication commands without invoking them.
 3. Run the link checker. Manually check root guidance links including AGENTS.md, external destinations, source-line meanings and the contents of command examples. The checker only checks that source line numbers are in bounds. Review the catalogue’s JSON evidence links after moving cited text.
-4. Ask an independent reader to find one task, its evidence and a safe verification route using the repository alone. Fix gaps. Record the revision, environment, commands actually run, failures, pending tests and next action in the relevant status, task or PR. Keep personal details out of that record.
+4. Check the [experiment inventory](experiments.md) against local and advertised branches, tags, other worktrees, stashes and related scratch folders. Classify unique sources, older copies and private inputs before staging anything. Avoid copying entire working directories.
+5. Check what actually runs. Compare workflow filters, schedules and successful runs with deployed bytes, installed packages and shortcut targets. Record any missing access and how a maintainer can repeat the check. Keep machine names and local configuration private.
+6. Review public surfaces beyond the diff. Check commit and tag identities including email, older revisions, packaged files, build and runtime logs and what external integrations receive. Respect intended attribution. Report unexpected exposure privately without repeating the data. Obtain approval before changing access or rewriting history.
+7. Ask an independent reader with no prior context to find one task, its evidence and a safe verification route using the repository alone. Fix gaps. Record the revision, environment, commands actually run, failures, pending tests and next action in the relevant status, task or PR. Keep personal details out of that record.
 
 ## Live EVO LH40 tests
 

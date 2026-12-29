@@ -61,3 +61,11 @@ python3 -B model/voice_check.py /tmp/theradome-voice.so
 ```
 
 The verifier executes the original gesture and timer arithmetic using firmware instruction words. It captures arguments at the speech and EEPROM boundaries, abstracts the hardware playback and supplies the EEPROM word. Across 992 cases it compared the selected index, live gain, desired state, stored word, spoken-number request, suffix or confirmation clip, and gain at the time of the request. Forty additional comparisons execute the original shift loop and PWM field writes for fixed sample values at all four gain settings. These are checks against this image on the host. These comparisons do not measure sound from a physical LH40.
+
+## Intermediate capacity trial
+
+The archived [state entries](rebuild.asm#L8125-L8290) clear effective attenuation at `0x62F4` (check failure), `0x632A` (early stop), `0x634E` and `0x6378` (alarms), `0x63A2` (red pulse) and `0x6478` (default). The stored selection can survive those changes. A pause transition alone cannot identify which speech path the listener heard.
+
+A local engineering note reviewed December 29, 2026 described a trial between the [ready and routine builds](../docs/experiments.md#saved-volume-builds). Reusing the ready helper for the reminder, resume and optional completion clip plus an 18-byte numbered completion wrapper left two padding bytes through `0xE03F`. The note reported 96 modeled prompt cases and 1,232 existing cases passed. No distinct image or source for that trial was identified. These counts were never independently reproduced and the trial was offline.
+
+The trial warned against reusing that helper inside the [shared check](rebuild.asm#L11541-L11555). Its scratch register also held the gain to restore after the check. Overwriting it could change later speech. Use the [subsequent comparison](../docs/volume-settings.md#reproduce-the-direct-comparison) for the maintained overlay.
