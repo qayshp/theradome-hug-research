@@ -29,7 +29,9 @@ To bring this history into a browser, choose **Local archive → Import CSV** in
 3. Choose **Open chart** to view the updated chart in your usual image viewer. This also works with the helmet disconnected.
 4. Choose **Sync clock…** only when you want to set the helmet’s clock. The window shows the laptop’s local time and asks you to confirm. The tool reads the helmet clock back after setting it.
 
-The helmet keeps the last **50 completed treatments**. If you see “Archive is up to date” in v1.0.0, that means this import found no new rows. Earlier numbers may still be missing. The updated source shows the latest treatment number and up to five missing ranges, even after a repeat import. The command-line import reports all missing ranges and the clock offset.
+**“Clock comparison unavailable”** means the import succeeded but the app could not compare the helmet’s clock with the laptop’s. The chart and archive use the original treatment times. You can check the clock again on a later import. There is no need to sync it to save treatments. This behavior is in the updated source and subsequent builds. Windows v1.0.0 can stop an import on a clock error.
+
+The helmet keeps the last **50 completed treatments**. If you see “Archive is up to date” in v1.0.0, that means this import found no new rows. Earlier numbers may still be missing. The updated source shows the latest treatment number and up to five missing ranges, even after a repeat import. The command-line import reports all missing ranges and the clock offset when available.
 
 ## Command-line setup
 
@@ -51,7 +53,9 @@ Connect the charged helmet to the computer with a USB data cable. Keep it off yo
 python tools/lh40_history.py import --archive $historyDir --hug-dir $hugDir --port $port
 ```
 
-The import reads the diagnostic parameters, clock and completed-treatment display. It saves the raw replies in a uniquely named folder under `captures` and reports the clock offset. It checks the completed-treatment counter against the full display before merging any rows. Every run reports the count of new and archived treatments.
+Import reads the diagnostic parameters and completed-treatment display first. It saves the raw replies in a unique folder under `captures`, then tries to read the clock if the menu offers it. The app requires a complete log that agrees with the treatment counter before merging any rows. A successful run reports the new and archived counts.
+
+If the clock reply times out or the connection fails during that last read, the bridge keeps the available bytes and sends no further commands, including Escape. The import can still succeed, but exit from diagnostics is unconfirmed. See [Board Test and exit behavior](board-test-recovery.md). An incomplete treatment table, a missing counter or a conflicting record still stops the import.
 
 | Local file | Contents |
 | --- | --- |
@@ -83,18 +87,18 @@ Run `sync-clock` when you want to copy the laptop’s local date and time to the
 python tools/lh40_history.py sync-clock --archive $historyDir --hug-dir $hugDir --port $port
 ```
 
-The command saves the before and after replies locally. It requires the helmet’s `Date Set` acknowledgement and verifies the result with independent clock reads. If a response is lost after the time is sent, use an import to check the actual clock before deciding whether to sync again. [Clock read, write and verification details](usb-clock-details.md#notes-for-a-clock-sync-tool)
+The command requires an initial clock display before it sends the setter. It saves the before and after replies locally. Success requires the helmet’s `Date Set` acknowledgement and two valid, advancing readbacks, each within two seconds of laptop time. If a reply is lost after the write, check the actual clock before deciding whether to sync again. An import with an unavailable comparison cannot confirm a previous write. [Clock read, write and verification details](usb-clock-details.md#notes-for-a-clock-sync-tool)
 
 ## Verification
 
-Run the archive and simulated USB checks from the repository root. The archive checks cover merging overlapping reads, counter conflicts and gaps, incomplete reports, and preserving the CSV if chart rendering fails. The USB checks cover the exact commands sent during import and explicit sync, as well as missing responses, unsupported revisions, and clock readbacks.
+Run the archive and simulated USB checks from the repository root. The archive checks cover merging overlapping reads, counter conflicts and gaps, incomplete reports, and preserving the CSV if chart rendering fails. The [clock regression cases](../tests/test_lh40_history.py) compare ordinary and tabbed displays and check that missing, truncated or invalid clock samples yield a warning without changing treatment times. The [USB simulations](../tests/test_lh40_usb.js) check the command order, dropped connections, capture failures, unsupported revisions and strict sync readbacks.
 
 ```powershell
 python -B -m unittest discover -s tests -p 'test_lh40_*.py'
 node tests/test_lh40_usb.js
 ```
 
-On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and simulated ports. It checks first use, missing ports, persistent gap reporting, chart generation and separate clock confirmation. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
+On a desktop with Tk, Matplotlib and a working graphical display, `python -B tests/desktop_smoke.py` exercises the window using a temporary archive and simulated ports. It checks first use, missing ports, persistent gap reporting, chart generation and separate clock confirmation. It also checks that a clock warning stays visible on new and repeat imports and clears after a successful comparison. On a headless machine, run the [offline unit checks](verification.md#start-offline) and record the window test as outstanding unless a virtual display is available.
 
 The Windows Start menu launch was verified with the existing archive. A Linux ARM64 test used a simulated serial port with the original HUG JAR and Java 8. It verified import through capture, CSV and chart generation, plus a separate clock sync through two advancing readbacks.
 

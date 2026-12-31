@@ -11,7 +11,6 @@ Reproduce the issue on your target revision. Keep GitHub tasks in the linked iss
 
 ## 2. Archive integrity and charts
 
-- [ ] **Clock parsing.** Replay a [bridge](../tools/lh40_usb.js) clock response with tabs and extra spaces through [Python](../tools/lh40_history.py). Require the same offset as the normal display. If comparison fails, preserve valid treatment imports with a visible warning. Keep clock writes and readbacks strict.
 - [ ] **Archive freshness.** Show clock offset, last USB import, last export and Drive connection where known. Distinguish unknown information from zero and a requested download from a verified backup.
 - [ ] **Restore and repair.** Preview counts and conflicts before adding an earlier backup. Test restoring 1–50 into 51–100 while preserving live counter-reset protection. Lock the PNG during import, detect the stale chart and rebuild it from the CSV without USB. [Desktop guide](laptop-history.md)
 - [ ] **Shared fixtures.** Round-trip synthetic six-column CSVs through desktop, web and Drive. Compare every field for overlap, disjoint ranges, gaps, counter resets, conflicting measurements and clock changes. Store a user-chosen helmet label separately. Keep raw captures, credentials and owner timestamps local.

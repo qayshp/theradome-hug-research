@@ -12,7 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory, mkdtemp
 
-from lh40_archive import ArchiveError, load_history, merge_history, parse_treatments, serialize_history
+from lh40_archive import CONSOLE_ESCAPES, ArchiveError, load_history, merge_history, parse_treatments, serialize_history
 from verify_packages import MAC_JAR, WINDOWS_LAUNCHER
 
 
@@ -170,18 +170,30 @@ def run_usb(mode, runtime, port, capture, wake_seconds, *, progress=None):
         raise ArchiveError(f"USB {mode} did not complete. Review the output and saved responses.")
 
 
+# Match the bridge's clockReport framing, including the helmet's LF/CR line endings.
+CLOCK_REPORT = re.compile(
+    r"(?:^|[\r\n])Date Read[ \t]*-[ \t]*([A-Z]{3})[ \t]+(\d{4}-\d{2}-\d{2})[ \t]*[\r\n]+"
+    r"Time Read[ \t]*-[ \t]*(\d{2}:\d{2}:\d{2})[ \t]*[\r\n]"
+)
+CLOCK_WARNING = "Clock comparison unavailable. Treatment times kept as recorded."
+
+
 def show_clock_offset(capture, *, progress=print):
-    report = (capture / "clock-before.txt").read_bytes().decode("latin-1")
-    date = re.search(r"Date Read - [A-Z]{3} +([0-9]{4}-[0-9]{2}-[0-9]{2})", report)
-    time = re.search(r"Time Read - ([0-9]{2}:[0-9]{2}:[0-9]{2})", report)
-    if not date or not time:
-        raise ArchiveError("The capture does not contain a recognizable clock display.")
     try:
-        helmet_time = datetime.fromisoformat(f"{date[1]} {time[1]}")
-        host_ms = int((capture / "clock-before-host-ms.txt").read_text(encoding="ascii"))
-        host_time = datetime.fromtimestamp(host_ms / 1000)
-    except (ValueError, OverflowError):
-        progress("The helmet clock was recorded but could not be compared with the laptop clock.")
+        report = (capture / "clock-before.txt").read_bytes().decode("latin-1")
+        match = CLOCK_REPORT.search(CONSOLE_ESCAPES.sub("", report))
+        if not match:
+            raise ValueError("Incomplete clock display.")
+        helmet_time = datetime.fromisoformat(f"{match[2]} {match[3]}")
+        if match[1] != ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")[helmet_time.weekday()]:
+            raise ValueError("Clock weekday does not match the date.")
+        # The bridge writes a complete line. A partial write can leave valid-looking digits.
+        host_ms = (capture / "clock-before-host-ms.txt").read_text(encoding="ascii")
+        if not re.fullmatch(r"[0-9]+\n", host_ms):
+            raise ValueError("Incomplete laptop timestamp.")
+        host_time = datetime.fromtimestamp(int(host_ms) / 1000)
+    except (OSError, ValueError, OverflowError):
+        progress(CLOCK_WARNING)
         return
     offset = round((helmet_time - host_time).total_seconds())
     progress(f"Helmet clock: {helmet_time:%Y-%m-%d %H:%M:%S} (helmet local time).")
@@ -200,8 +212,9 @@ def run_operation(mode, archive, hug_path, port, wait, *, jjs_path=None, progres
     run_usb(mode, runtime, port, capture, wait, progress=progress)
     if mode == "import":
         count = int((capture / "treatment-count.txt").read_text(encoding="ascii"))
+        result = update_history(archive, capture / "treatments.txt", count, render_chart, progress=report)
         show_clock_offset(capture, progress=report)
-        return update_history(archive, capture / "treatments.txt", count, render_chart, progress=report)
+        return result
     return None
 
 

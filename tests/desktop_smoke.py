@@ -21,6 +21,47 @@ OTHER_PORT = "COM1" if os.name == "nt" else "/dev/ttyUSB1"
 
 
 class DesktopSmokeTest(unittest.TestCase):
+    def test_clock_warning_survives_import_summary_and_clears_on_retry(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        archive = Path(temporary.name)
+        settings = archive / "settings.json"
+        desktop.save_settings(settings, desktop.Settings(str(archive), "example HUG", port=PORT))
+        root = tk.Tk()
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        with patch.object(desktop, "available_ports", return_value=[PORT]):
+            app = desktop.DesktopApp(root, settings)
+
+        def helmet(mode, runtime, port, capture, wake_seconds, *, progress):
+            self.assertEqual(mode, "import")
+            (capture / "treatment-count.txt").write_bytes(b"1\n")
+            (capture / "treatments.txt").write_bytes(
+                b"***** TREATMENTS COMPLETED LOG *****\n"
+                b"# Date DOW Time Battery Temp(C) Laser Current(mA)\n-----\n"
+                b"1 04/06/2026 MON 07:13:00 4.05 23.00 10.49\n")
+            if clock_available:
+                (capture / "clock-before.txt").write_bytes(
+                    b"Date Read\t-  MON\t2026-04-06\n\rTime Read  -\t07:13:00\n\r")
+                (capture / "clock-before-host-ms.txt").write_bytes(b"1775459580000\n")
+
+        with (
+            patch.object(history, "run_usb", side_effect=helmet),
+            patch.object(history, "get_hug_runtime"),
+            patch.object(history, "get_chart_renderer", return_value=lambda _, path: path.touch()),
+        ):
+            for attempt, clock_available in enumerate((False, False, True)):
+                app.import_button.invoke()
+                deadline = monotonic() + 10
+                while app.busy and monotonic() < deadline:
+                    root.update()
+                    sleep(0.02)
+                self.assertFalse(app.busy)
+                self.assertEqual(app.archive_text.get(), "1 treatment archived")
+                self.assertTrue(app.chart_button.instate(["!disabled"]))
+                self.assertIn("No new treatments" if attempt else "Imported 1 new treatment", app.status.get())
+                self.assertEqual("Clock comparison unavailable" in app.status.get(), not clock_available)
+
     def test_archive_gaps_remain_visible_after_repeat_import(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)

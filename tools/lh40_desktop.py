@@ -15,7 +15,9 @@ import tkinter as tk
 from tkinter import filedialog, font, messagebox, ttk
 
 from lh40_archive import load_history, missing_ranges
-from lh40_history import CHART_NAME, CSV_NAME, archive_directory, external_program_environment, port_name, run_operation
+from lh40_history import (
+    CHART_NAME, CLOCK_WARNING, CSV_NAME, archive_directory, external_program_environment, port_name, run_operation,
+)
 
 
 APP_NAME = "LH40 History"
@@ -115,6 +117,7 @@ class DesktopApp:
         self.settings_path = settings_path or (local_app_directory() / "desktop-settings.json")
         self.events = Queue()
         self.busy = False
+        self.clock_warning = ""
 
         root.title(APP_NAME)
         root.minsize(560, 420)
@@ -340,6 +343,7 @@ class DesktopApp:
             return
 
         self.settings = settings
+        self.clock_warning = ""
         self.set_busy(True)
         self.status.set("Connecting to the helmet. Keep it off your head during USB operations.")
         Thread(target=self.run_in_background, args=(mode, settings)).start()
@@ -382,6 +386,8 @@ class DesktopApp:
                     self.status.set("With the helmet off your head, " + payload[0].lower() + payload[1:])
                 elif payload.startswith("Board Test connected"):
                     self.status.set("Helmet connected. Reading the response…")
+                elif payload == CLOCK_WARNING:
+                    self.clock_warning = payload
             else:
                 self.set_busy(False)
                 self.refresh_archive()
@@ -389,11 +395,11 @@ class DesktopApp:
                     self.status.set(payload)
                 elif payload is None:
                     self.status.set("Clock synced and verified against the laptop.")
-                elif payload.added_count:
-                    count = payload.added_count
-                    self.status.set(f"Imported {count} new treatment{'s' if count != 1 else ''}. Chart updated.")
                 else:
-                    self.status.set("No new treatments in this import. Chart updated.")
+                    count = payload.added_count
+                    summary = (f"Imported {count} new treatment{'s' if count != 1 else ''}."
+                               if count else "No new treatments in this import.")
+                    self.status.set(f"{summary} Chart updated. {self.clock_warning}".rstrip())
                 return
         self.root.after(50, self.poll_operation)
 

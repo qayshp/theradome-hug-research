@@ -1,6 +1,6 @@
 # Project status and continuation
 
-**Reviewed December 29, 2026 against [upstream main at a22f13e](https://github.com/qayshp/theradome-hug-research/commit/a22f13e).** [Owner downloads](../README.md) · [Contributor guidance](../AGENTS.md) · [Offline checks](verification.md#start-offline) · [Experiments](experiments.md) · [Roadmap](roadmap.md)
+**Desktop History updated [December 31, 2026](#clock-import-checks-on-december-31).** Full review December 29 against [upstream main at a22f13e](https://github.com/qayshp/theradome-hug-research/commit/a22f13e). [Owner downloads](../README.md) · [Contributor guidance](../AGENTS.md) · [Offline checks](verification.md#start-offline) · [Experiments](experiments.md) · [Roadmap](roadmap.md)
 
 | Component | Available to owners | December 26 UTC builds after [PR #10](https://github.com/qayshp/theradome-hug-research/pull/10) |
 |---|---|---|
@@ -38,15 +38,23 @@ Release dates below are UTC. Hardware dates follow the original logs. Recheck th
 
 **Update Tools.** The [November 30 manual vendor check](https://github.com/qayshp/theradome-hug-research/actions/runs/46504931378) at `44753b5` exercised the source preparer. The [December 1 Windows builds](https://github.com/qayshp/theradome-hug-research/actions/runs/46736752749) at `7527542` used [synthetic packaged checks](../packaging/update-tools/launch.py). ZIPs are temporary Actions artifacts. There is no permanent preparer release. The physical transfers used HUG’s programming worker. The prepared-JAR GUI and its completion action are [static analysis](board-test-recovery.md#what-stock-hug-does), with no verified physical end-to-end run.
 
+## Clock import checks on December 31
+
+Desktop History now saves the treatment log before the optional clock read. The [owner guide](laptop-history.md#use-the-desktop-app) explains the warning and the separate sync action. Windows v1.0.0 and the December 26 ZIPs predate this fix. Check the revision and results of the [Windows builds](https://github.com/qayshp/theradome-hug-research/actions/workflows/desktop-windows.yml) before choosing an artifact.
+
+On Windows ARM64 with the fix applied to `7cdafce`, the [offline checks](laptop-history.md#verification) passed 30 Python tests across the repository, four desktop tests and 30 simulated USB sessions under both Node and HUG’s Java 8 Nashorn. The source launcher self-test passed. The changed command order has no physical helmet test yet.
+
+The reviewed laptop’s Start menu shortcut was changed after the handoff to launch the main source checkout. At `7cdafce` it reopened the existing archive and chart selection with unchanged file checksums. Reopen the app after updating that checkout.
+
 ## Handoff checks on December 29
 
 All four linked runs passed at `a22f13e`. The ten live Pages files matched the workflow allowlist byte for byte against that revision. After deployment, an Edge test with synthetic records in two tabs exported all 121 rows and rendered charts. The x64 and ARM64 ZIPs for both Windows tools passed checksum, ZIP integrity and executable architecture checks. Those checks did not exercise the downloads with a helmet. CI artifacts can expire.
 
-On the reviewed Windows ARM64 laptop the Start menu shortcut still opened the Python 3.12 source app in a checkout at `ed0ff9d`. It lacks the new port choice fix. Check the shortcut target and arguments locally and run `git rev-parse HEAD` in the source folder. For portable downloads compare the original ZIP with the checksum from its own run. The installed version on other computers is unknown. No named LH40 or Theradome scheduled task was found on that laptop.
+At the time of the review, the laptop shortcut opened the older Python source app at `ed0ff9d`, which lacked the port choice fix. To verify an installation, check the shortcut target and arguments locally and run `git rev-parse HEAD` in the source folder. For portable downloads compare the original ZIP with the checksum from its own run. The installed version on other computers is unknown. No named LH40 or Theradome scheduled task was found on that laptop.
 
 The [experiment audit](experiments.md) used that upstream baseline plus the handoff changes. Windows ARM64 with Python 3.12.10 and Node 24.18.0 passed 28 Python tests including two recount tests, 13 simulated serial sessions and 28 main web tests. The archive recount reproduced the [saved totals](research-evidence.md#repeating-the-archive-search). The assembler was unavailable on native Windows. Linux under WSL with gpasm 1.4.0 verified all 2,067 catalogue records, the state checks and 65,536 spoken values. No new live account, hardware, installer or deployment test was performed.
 
-A fresh reader independently reproduced the [clock parser mismatch](backlog.md#2-archive-integrity-and-charts) with synthetic replies. The bridge accepted both whitespace variants. Python reached the archive update with ordinary spacing but raised `ArchiveError` before that update with tabs and extra spaces. The effect on actual helmet responses is unknown.
+A fresh reader independently reproduced the clock parser mismatch with synthetic replies. The bridge accepted both whitespace variants. Python reached the archive update with ordinary spacing but raised `ArchiveError` before that update with tabs and extra spaces. See the [subsequent fix](#clock-import-checks-on-december-31).
 
 ## Offline checks on December 25
 
@@ -64,7 +72,7 @@ An independent reader used this checkout to reproduce the missing-port fallback 
 
 ## Choose one next task
 
-For an offline fix, start with the [clock parser mismatch](backlog.md#2-archive-integrity-and-charts). For research, compare the two records at `0x74EC` before attempting the [proposed decoder and AST](roadmap.md#readable-firmware-proposal). For publication, check the workflows below and [distribution criteria](backlog.md#4-ci-distribution-and-owner-guidance).
+For an offline fix, start with [rebuilding a stale chart from the CSV](backlog.md#2-archive-integrity-and-charts). For research, compare the two records at `0x74EC` before attempting the [proposed decoder and AST](roadmap.md#readable-firmware-proposal). For publication, check the workflows below and [distribution criteria](backlog.md#4-ci-distribution-and-owner-guidance).
 
 ## Publication boundaries
 

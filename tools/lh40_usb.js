@@ -159,11 +159,11 @@ function runSession(io, mode, wakeSeconds) {
         enterBoardTest(io, wakeSeconds);
         var menu = exchange("?", function (text) { return MENU_END.test(text); }, 3500,
             null, true, "The expected diagnostics menu did not arrive.");
+        var canReadClock = /\[t\][ \t]+Display Date and Time/.test(menu);
         if (!/THERADOME LH(?:40|80)[ \t]+-[ \t]+COMMAND MENU/.test(menu) ||
                 !/\[D\][ \t]+Display EEPROM Parameters/.test(menu) ||
-                !/\[t\][ \t]+Display Date and Time/.test(menu) ||
                 (mode === "import" && !/\[V\][ \t]+View Treatment Log/.test(menu)) ||
-                (mode === "sync-clock" && !/\[T\][ \t]+Set Date and Time/.test(menu))) {
+                (mode === "sync-clock" && (!canReadClock || !/\[T\][ \t]+Set Date and Time/.test(menu)))) {
             safeToExit = false;
             throw new Error("The diagnostics menu does not match the supported commands.");
         }
@@ -174,10 +174,9 @@ function runSession(io, mode, wakeSeconds) {
             throw new Error("This tool supports the tested application and bootloader revision 126.6.");
         }
         io.progress("Board Test connected and revision 126.6 confirmed.");
-        var baseline = readClock("clock-before.txt");
-        io.save("clock-before-host-ms.txt", baseline.midpoint + "\n");
-
         if (mode === "sync-clock") {
+            var baseline = readClock("clock-before.txt");
+            io.save("clock-before-host-ms.txt", baseline.midpoint + "\n");
             syncClock();
         } else {
             var total = countFromParameters(parameters);
@@ -189,7 +188,18 @@ function runSession(io, mode, wakeSeconds) {
                     /(?:^|[\r\n])-{5,}[ \t]*[\r\n]/.test(text) && treatmentCount(text) === rows;
             }, 12000, "treatments.txt", true,
             "The treatment capture was incomplete. The partial response was saved locally.");
-            io.progress("Treatment history and clock response saved locally.");
+            io.progress("Treatment history saved locally.");
+            // Read the optional clock last. An incomplete exchange clears safeToExit,
+            // so we never send another command into an uncertain serial state.
+            if (canReadClock) {
+                try {
+                    var sample = readClock("clock-before.txt");
+                    civilHelmetMillis(sample.raw);
+                    io.save("clock-before-host-ms.txt", sample.midpoint + "\n");
+                } catch (error) {
+                    if (!safeToExit) io.progress("Clock read interrupted. No Board Test exit sent.");
+                }
+            }
         }
     } finally {
         if (safeToExit) {

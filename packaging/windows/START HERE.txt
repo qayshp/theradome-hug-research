@@ -27,7 +27,9 @@ LH40 History for Windows
 
 5. Keep the helmet off your head and pointed away from eyes. Choose Import
    treatments. If prompted, hold the switch until it speaks its revision,
-   then release.
+   then release. If the import succeeds with "Clock comparison unavailable",
+   your treatments were saved with their original times. You can check the
+   clock on a later import.
    Open chart displays the generated PNG. Sync clock is a separate action
    and asks for confirmation before changing the helmet's time.
 

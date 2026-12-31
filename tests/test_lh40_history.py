@@ -1,4 +1,5 @@
 import contextlib
+from datetime import datetime
 from io import StringIO
 import os
 from pathlib import Path
@@ -14,6 +15,8 @@ import lh40_history as cli
 
 
 PORT = "COM7" if os.name == "nt" else "/dev/ttyUSB0"
+CLOCK = b"\x1b[H\x1b[JDate Read - MON   2026-04-06\n\rTime Read - 07:13:00\n\r"
+HOST_MS = f"{int(datetime(2026, 4, 6, 7, 12, 53).timestamp() * 1000)}\n".encode("ascii")
 DISPLAY = (
     b"***** TREATMENTS COMPLETED LOG *****\r\n"
     b"# Date DOW Time Battery Temp(C) Laser Current(mA)\r\n"
@@ -77,22 +80,58 @@ class HistoryCommandTests(unittest.TestCase):
         captures = (self.archive / "captures").glob("*/treatments.txt")
         self.assertIn(new_log, [path.read_bytes() for path in captures])
 
-    def test_usb_import_routes_only_to_the_read_mode(self):
+    def simulate_import(self, clock=CLOCK, host=HOST_MS, count=1):
         def fake_usb(mode, runtime, port, capture, wake_seconds, *, progress):
             self.assertEqual((mode, port, wake_seconds, progress), ("import", PORT, 60, None))
             (capture / "treatments.txt").write_bytes(DISPLAY)
-            (capture / "treatment-count.txt").write_text("1\n", encoding="ascii")
-            (capture / "clock-before.txt").write_bytes(
-                b"Date Read - MON   2026-04-06\r\nTime Read - 07:13:00\r\n")
-            (capture / "clock-before-host-ms.txt").write_text("1775459580000\n")
+            (capture / "treatment-count.txt").write_text(f"{count}\n", encoding="ascii")
+            if clock is not None:
+                (capture / "clock-before.txt").write_bytes(clock)
+            if host is not None:
+                (capture / "clock-before-host-ms.txt").write_bytes(host)
         with (
             patch.object(cli, "get_chart_renderer", return_value=fake_chart),
             patch.object(cli, "get_hug_runtime"),
             patch.object(cli, "run_usb", side_effect=fake_usb),
         ):
-            self.assertEqual(self.run_usb_command("import"), 0)
-        self.assertTrue((self.archive / cli.CSV_NAME).exists())
-        self.assertIn("Approximate clock offset", self.output.getvalue())
+            return self.run_usb_command("import")
+
+    def test_usb_import_routes_only_to_read_mode_and_compares_clock_whitespace_equally(self):
+        spaced = CLOCK.replace(b" - ", b"\t-  \t").replace(b"MON   ", b"MON\t").replace(b"\n\r", b"  \r\n")
+        for reply in (CLOCK, spaced):
+            self.assertEqual(self.simulate_import(clock=reply), 0)
+        self.assertEqual(self.output.getvalue().count("(helmet minus laptop): +7 seconds."), 2)
+        self.assertNotIn("Clock comparison unavailable", self.output.getvalue())
+        self.assertEqual(len(cli.load_history(self.archive / cli.CSV_NAME)), 1)
+
+    def test_optional_clock_failures_still_update_the_csv_and_chart(self):
+        root = self.archive
+        cases = (
+            (None, None), (b"", HOST_MS), (CLOCK[:-4], HOST_MS),
+            (CLOCK.replace(b"04-06", b"02-31"), HOST_MS),
+            (CLOCK.replace(b"MON", b"TUE"), HOST_MS),
+            (CLOCK.replace(b"07:13", b"24:13"), HOST_MS),
+            (CLOCK, None), (CLOCK, HOST_MS[:-2]), (CLOCK, b"bad\n"),
+            (CLOCK, b"\xff"), (CLOCK, b"9" * 400 + b"\n"),
+        )
+        for index, (clock, host) in enumerate(cases):
+            with self.subTest(clock=clock, host=host):
+                self.archive = root / f"archive-{index}"
+                self.output.seek(0)
+                self.output.truncate()
+                self.assertEqual(self.simulate_import(clock, host), 0)
+                self.assertIn("Clock comparison unavailable", self.output.getvalue())
+                self.assertNotIn("Approximate clock offset", self.output.getvalue())
+                rows = cli.load_history(self.archive / cli.CSV_NAME)
+                self.assertEqual([row.finished_at_helmet_local for row in rows], [datetime(2026, 4, 6, 7, 13)])
+                self.assertEqual((self.archive / cli.CHART_NAME).read_text(), "Chart from 1 rows")
+
+    def test_missing_clock_does_not_excuse_missing_treatments(self):
+        self.assertEqual(self.simulate_import(clock=None, host=None, count=2), 1)
+        self.assertFalse((self.archive / cli.CSV_NAME).exists())
+        self.assertFalse((self.archive / cli.CHART_NAME).exists())
+        self.assertEqual(next((self.archive / "captures").glob("*/treatments.txt")).read_bytes(), DISPLAY)
+        self.assertIn("reported counter", self.output.getvalue())
 
     def test_sync_requires_separate_command_and_leaves_history_files_alone(self):
         csv_path = self.archive / cli.CSV_NAME

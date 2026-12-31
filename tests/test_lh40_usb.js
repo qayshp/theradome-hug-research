@@ -37,7 +37,9 @@ function clock(epoch) {
         two(date.getSeconds()) + "\n\r";
 }
 
+var sessionCount = 0;
 function fake(responses, start) {
+    sessionCount++;
     var now = start === undefined ? START : start;
     var readIndex = 0;
     var io = {
@@ -97,11 +99,12 @@ assert(usb.normalizePortName("cOm7") === "COM7", "Windows port names should be n
 
 var validClock = clock(START);
 var sessionStart = [BANNER, MENU, parameters(1), BANNER + validClock];
+var captured = [BANNER, MENU, parameters(1), TREATMENT_HEAD + ROW];
 var afterSet = function (io) { return clock(io.now()); };
 
-var direct = fake(sessionStart.concat(TREATMENT_HEAD + ROW));
+var direct = fake(captured.concat(BANNER + validClock));
 usb.runSession(direct, "import", 10);
-sent(direct, ["?", "D", "t", "V", "\u001b"]);
+sent(direct, ["?", "D", "V", "t", "\u001b"]);
 assert(direct.logins === 0, "An existing Board Test session does not need another login");
 assert(direct.captures["parameters.txt"] === parameters(1), "D raw bytes should be preserved");
 assert(direct.captures["clock-before.txt"] === BANNER + validClock, "The raw t response should be kept");
@@ -111,23 +114,115 @@ assert(direct.captures["treatments.txt"] === TREATMENT_HEAD + ROW, "Missing comp
 assert(!direct.messages.some(function (message) { return /Hold the master switch/.test(message); }),
     "An existing session should not ask for the switch hold");
 
-var wake = fake(["", "", "Enter Password - ", MENU, parameters(1), validClock, TREATMENT_HEAD + ROW]);
+var wake = fake(["", "", "Enter Password - ", MENU, parameters(1), TREATMENT_HEAD + ROW, validClock]);
 usb.runSession(wake, "import", 10);
-sent(wake, ["\r", "\r", "?", "D", "t", "V", "\u001b"]);
+sent(wake, ["\r", "\r", "?", "D", "V", "t", "\u001b"]);
 assert(wake.messages.some(function (message) { return /Hold the master switch/.test(message); }),
     "A quiet helmet should ask for the switch hold");
 assert(wake.logins === 1, "The recognized prompt should use the vendor login once");
 
-var incomplete = fake(["", "Enter Password - ", MENU, parameters(2), validClock, TREATMENT_HEAD + ROW]);
+var incomplete = fake(["", "Enter Password - ", MENU, parameters(2), TREATMENT_HEAD + ROW]);
 fails(incomplete, "import", /capture was incomplete/);
-sent(incomplete, ["\r", "?", "D", "t", "V"]);
+sent(incomplete, ["\r", "?", "D", "V"]);
 assert(incomplete.logins === 1, "Only the documented prompt should invoke vendor login");
 assert(incomplete.captures["treatments.txt"] === TREATMENT_HEAD + ROW, "A partial table must be kept");
 
-var erased = fake([BANNER, MENU, parameters(-1), validClock, TREATMENT_HEAD]);
+var erased = fake([BANNER, MENU, parameters(-1), TREATMENT_HEAD, validClock]);
 usb.runSession(erased, "import", 10);
-sent(erased, ["?", "D", "t", "V", "\u001b"]);
+sent(erased, ["?", "D", "V", "t", "\u001b"]);
 assert(erased.captures["treatment-count.txt"] === "0\n", "Erased counter should be zero");
+
+function preservedImport(io) {
+    assert(io.captures["treatment-count.txt"] === "1\n", "The count is required");
+    assert(io.captures["treatments.txt"] === TREATMENT_HEAD + ROW, "Keep the complete log");
+    assert(io.captures["clock-before-host-ms.txt"] === undefined, "No midpoint for an unusable clock");
+}
+
+var spacedClock = validClock.replace(/ - /g, "\t-  \t").replace("THU   ", "THU\t");
+var spaced = fake(captured.concat(spacedClock));
+usb.runSession(spaced, "import", 10);
+sent(spaced, ["?", "D", "V", "t", "\u001b"]);
+assert(spaced.captures["clock-before-host-ms.txt"] === direct.captures["clock-before-host-ms.txt"],
+    "Extra whitespace must not affect a valid read");
+
+["", "Date Read - THU 2031-05-08\r\nTime Read - 14:", "unrecognized\r\n"].forEach(function (reply) {
+    var io = fake(captured.concat(reply));
+    usb.runSession(io, "import", 10);
+    sent(io, ["?", "D", "V", "t"]); // No further commands after an incomplete reply.
+    preservedImport(io);
+    assert(io.captures["clock-before.txt"] === reply, "Preserve even a partial clock response");
+});
+
+var disconnected = fake(captured.concat(function () { throw new Error("Clock read failed"); }));
+usb.runSession(disconnected, "import", 10);
+sent(disconnected, ["?", "D", "V", "t"]);
+preservedImport(disconnected);
+
+var writeFailed = fake(captured);
+writeFailed.write = function (command) {
+    writeFailed.sent.push(command);
+    if (command === "t") throw new Error("Clock request failed");
+};
+usb.runSession(writeFailed, "import", 10);
+sent(writeFailed, ["?", "D", "V", "t"]);
+preservedImport(writeFailed);
+
+["clock-before.txt", "clock-before-host-ms.txt", "treatments.txt"].forEach(function (file) {
+    var io = fake(captured.concat(validClock));
+    var save = io.save;
+    io.save = function (name, raw) {
+        if (name === file) throw new Error("Capture write failed");
+        save(name, raw);
+    };
+    if (file === "treatments.txt") {
+        fails(io, "import", /Capture write failed/);
+        sent(io, ["?", "D", "V", "\u001b"]);
+    } else {
+        usb.runSession(io, "import", 10);
+        sent(io, ["?", "D", "V", "t", "\u001b"]);
+        preservedImport(io);
+    }
+});
+
+var failedRead = fake(captured.concat(validClock));
+var receive = failedRead.receive;
+failedRead.receive = function (condition, timeout, quiet) {
+    var result = receive(condition, timeout, quiet);
+    if (result.raw === validClock) result.failed = true;
+    return result;
+};
+usb.runSession(failedRead, "import", 10);
+sent(failedRead, ["?", "D", "V", "t"]);
+preservedImport(failedRead);
+
+var invalid = fake(captured.concat(validClock.replace("THU", "FRI")));
+usb.runSession(invalid, "import", 10);
+sent(invalid, ["?", "D", "V", "t", "\u001b"]);
+preservedImport(invalid);
+
+var noClockMenu = MENU.replace("[t] Display Date and Time", "");
+var noClock = fake([BANNER, noClockMenu, parameters(1), TREATMENT_HEAD + ROW]);
+usb.runSession(noClock, "import", 10);
+sent(noClock, ["?", "D", "V", "\u001b"]);
+preservedImport(noClock);
+
+var missingLog = fake([BANNER, MENU.replace("[V] View Treatment Log", "")]);
+fails(missingLog, "import", /menu does not match/);
+sent(missingLog, ["?"]);
+var noCounter = fake([BANNER, MENU, parameters("unknown")]);
+fails(noCounter, "import", /counter is missing/);
+sent(noCounter, ["?", "D", "\u001b"]);
+
+var missingBaseline = fake([BANNER, MENU, parameters(1), ""]);
+fails(missingBaseline, "sync-clock", /clock response was incomplete/);
+sent(missingBaseline, ["?", "D", "t"]);
+var lostReadback = fake(sessionStart.concat(EXPECTED_DATE_PROMPT, EXPECTED_TIME_PROMPT,
+    "\n\rDate Set\n\r", afterSet, ""));
+fails(lostReadback, "sync-clock", /acknowledged.*verification failed.*incomplete/);
+sent(lostReadback, ["?", "D", "t", "T", "2031-05-08-04\r", lostReadback.sent[5], "t", "t"]);
+var noSyncRead = fake([BANNER, noClockMenu]);
+fails(noSyncRead, "sync-clock", /menu does not match/);
+sent(noSyncRead, ["?"]);
 
 var unknown = fake(["Random serial traffic\n\r"]);
 fails(unknown, "import", /No recognized Board Test/);
@@ -173,6 +268,6 @@ var stuck = fake(sessionStart.concat(EXPECTED_DATE_PROMPT, EXPECTED_TIME_PROMPT,
 fails(stuck, "sync-clock", /verification failed.*advance/);
 sent(stuck, ["?", "D", "t", "T", "2031-05-08-04\r", stuck.sent[5], "t", "t", "\u001b"]);
 
-var message = "LH40 USB protocol tests passed (13 synthetic sessions; no USB port opened).";
+var message = "LH40 USB protocol tests passed (" + sessionCount + " synthetic sessions, no USB port opened).";
 if (typeof print === "function") print(message);
 else console.log(message);
